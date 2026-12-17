@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAME. BD (ফ্রেম.) — Bangladesh's Creative & Camera Collective</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, JetBrains Mono, Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
+            bangla: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAFAF9',
+            surface: '#FFFFFF',
+            hairline: '#E7E5E4',
+            ink: '#111111',
+            stoneMuted: '#57534E',
+            accent: '#D94E34',
+            accentHover: '#BF3E26',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAFAF9;
+      color: #111111;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.lang-bn {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    body.lang-bn .font-editorial {
+      font-family: 'Hind Siliguri', 'Instrument Serif', serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAFAF9; }
+    ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
+
+    /* Before/After Slider */
+    .ba-wrap { position: relative; overflow: hidden; user-select: none; }
+    .ba-before-layer { position: absolute; inset: 0; overflow: hidden; }
+    .ba-divider {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: #FFFFFF; box-shadow: 0 0 10px rgba(0,0,0,0.45); pointer-events: none;
+    }
+    .ba-knob {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 9999px;
+      background: #111111; color: #FFFFFF; border: 2px solid #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#D94E34]/15 selection:text-[#D94E34]">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Root Container (Renders either Full-Screen Login Gate OR Authenticated App) -->
+  <div id="root-shell" class="min-h-screen flex flex-col"></div>
+
+  <!-- Center Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-[#111111]/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="closeModalOnBackdrop(event)">
+    <div id="modal-box" class="bg-white border border-[#E7E5E4] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative"></div>
+  </div>
+
+  <!-- Right Slide-Over Drawer (Cart & Bookings/Orders) -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-xs hidden justify-end" onclick="closeDrawerOnBackdrop(event)">
+    <div id="drawer-panel" class="bg-white border-l border-[#E7E5E4] w-full max-w-md h-full flex flex-col shadow-2xl"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. IMAGE FALLBACK & TAKA / BANGLA FORMATTERS
+    // =========================================================
+    function imgFallback(el, label = 'FRAME. BD') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F5F5F4"/><stop offset="100%" stop-color="#E7E5E4"/></linearGradient></defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#78716C" font-family="Georgia, serif" font-size="26">${label}</text>
+      </svg>`;
+      el.onerror = null;
+      el.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    function toBnDigits(str) {
+      return String(str).replace(/\d/g, d => BN_DIGITS[d]);
+    }
+
+    // Format number in Bangladeshi Lakh/Crore comma style: 194000 -> 1,94,000
+    function formatLakh(num) {
+      const n = Math.round(Number(num) || 0);
+      const s = String(n);
+      if (s.length <= 3) return s;
+      const last3 = s.slice(-3);
+      const rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+      return rest + ',' + last3;
+    }
+
+    function taka(amount) {
+      const formatted = '৳' + formatLakh(amount);
+      return state.lang === 'bn' ? toBnDigits(formatted) : formatted;
+    }
+
+    function numLoc(val) {
+      return state.lang === 'bn' ? toBnDigits(val) : String(val);
+    }
+
+    function bi(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return state.lang === 'bn' ? (obj.bn || obj.en) : (obj.en || obj.bn);
+    }
+
+    // =========================================================
+    // 2. COMPLETE BILINGUAL DICTIONARY (EN ⇄ বাংলা)
+    // =========================================================
+    const I18N = {
+      en: {
+        brand: 'FRAME. BD',
+        tagline: "Bangladesh's Creative & Camera Collective",
+        navHome: 'Home',
+        navBooking: 'Booking',
+        navShopping: 'Shopping',
+        proInbox: 'Pro Inbox',
+        listGear: '+ List Gear',
+        adminConsole: 'Admin Console',
+        logoutSwitch: 'Switch / Logout',
+        signIn: 'Sign In',
+        createAccount: 'Create Account',
+        selectRolePrompt: 'Select your role to continue',
+        phoneEmail: 'Phone or Email',
+        password: 'Password',
+        fullName: 'Full Name',
+        cityLabel: 'City / Area (e.g., Dhanmondi, Dhaka)',
+        signInBtn: 'Enter Platform',
+        registerBtn: 'Create Demo Account',
+        quickDemo: 'Quick 1-Click Demo Access:',
+        heroStat1: '2,400+ Creatives',
+        heroStat1Sub: 'Dhaka, Chattogram & Sylhet',
+        heroStat2: 'bKash & Nagad',
+        heroStat2Sub: '30% Escrow Advance Protection',
+        heroStat3: 'Verified Gear',
+        heroStat3Sub: 'NID-Backed Dhaka Rentals',
+        // Home
+        homeEyebrow: 'All-Role Creative Journal • Bangladesh',
+        homeTitle: 'The Studio Feed.',
+        homeSub: 'Share ideas, Dhaka frames, BTS reels, and gather direct client feedback across every discipline.',
+        composerPlaceholder: 'Share a creative thought, Holud/Biye frame, lighting setup, or ask for client feedback...',
+        publishBtn: 'Publish Frame',
+        quickAttach: 'Quick attach:',
+        visibleAll: 'Visible to all BD creatives & clients',
+        allRoles: 'All Roles',
+        clientFeedback: 'Client Feedback',
+        viewProfileHire: 'View Profile & Hire',
+        writeFeedback: 'Write feedback as',
+        send: 'Send',
+        trendingTitle: 'Trending in BD Studio',
+        topRatedTitle: 'Top Rated in Bangladesh',
+        seeAll: 'See all',
+        hireTalent: 'Hire Talent',
+        gearShop: 'Gear Shop',
+        // Booking
+        bookingEyebrow: 'Curated Bangladesh Visual Talent',
+        bookingTitle: 'Book a Creative.',
+        bookingSub: 'Hire Photographers, Cinematographers, Photo & Video Editors, FPV Drone Pilots, and Event Managers by Taka budget & experience.',
+        allCreatives: 'All Creatives',
+        searchBooking: 'Search name, Dhaka, Chattogram, Holud, FPV...',
+        budgetAll: 'Budget: All (৳)',
+        budget1: 'Under ৳20,000',
+        budget2: '৳20,000 – ৳60,000',
+        budget3: '৳60,000 – ৳1,20,000',
+        budget4: '৳1,20,000+',
+        expAll: 'Experience: All',
+        exp1: '1 – 5 Years',
+        exp2: '6 – 8 Years',
+        exp3: '9+ Years (Chief)',
+        sortRating: 'Sort: Highest Rated',
+        sortBudget: 'Sort: Budget Low to High',
+        sortExp: 'Sort: Most Experienced',
+        startingAt: 'Starting at',
+        yrsExp: 'yrs exp',
+        portfolio: 'Portfolio',
+        hire: 'Hire',
+        resetFilters: 'Reset Filters',
+        noCreatives: 'No creatives match these filters.',
+        // Shopping
+        shopEyebrow: 'Dhaka Camera Exchange & Rental Vault',
+        shopTitle: 'Gear & Optics.',
+        sellCameraBtn: '+ Sell Your Camera',
+        shopAll: 'All Shop',
+        shopBuySell: 'Camera Buy & Sell',
+        shopRent: 'Camera Rent',
+        shopNewAcc: 'Buy Camera & Accessories',
+        searchShop: 'Search Sony A7 IV, FX3, Canon R6, DJI...',
+        condAll: 'Condition: All',
+        condNew: 'Brand New (Official)',
+        condUsed: 'Pre-Owned (Used)',
+        condRent: 'For Rent (Dhaka)',
+        sortFeatured: 'Sort: Featured',
+        sortPriceAsc: 'Price: Low to High',
+        sortPriceDesc: 'Price: High to Low',
+        dayUnit: '/day',
+        depositLabel: 'Refundable Deposit',
+        configureRental: 'Configure Rental',
+        addToCart: 'Add to Cart',
+        listedBy: 'Listed by',
+        // Modals & Payments
+        payMethodTitle: 'Select BD Payment Method',
+        advanceNote: '30% Advance via bKash/Nagad locks your event date. Remaining 70% payable on event day.',
+        confirmBooking: 'Confirm Booking',
+        payAdvanceNow: 'Lock Date & Pay Advance',
+        cartTitle: 'Shopping Cart.',
+        ordersTitle: 'Bookings & Orders.',
+        proInboxTitle: 'Pro Inbox & Orders.',
+        emptyCart: 'Your cart is empty.',
+        emptyCartSub: 'Explore cameras, lenses, and Dhaka cinema rentals.',
+        subtotal: 'Subtotal',
+        totalDue: 'Total Payable',
+        completeCheckout: 'Complete Checkout',
+        incomingRequests: 'Incoming Client Requests',
+        myBookings: 'My Creative Bookings',
+        myOrders: 'Gear Purchases & Rentals',
+        accept: 'Accept',
+        decline: 'Decline',
+        adminTitle: 'FRAME. BD Admin Console',
+        verifyQueue: 'NID & Creative Verification Queue',
+        feedMod: 'Feed Moderation',
+        approve: 'Approve',
+        reject: 'Reject',
+        remove: 'Remove',
+        footerRight: '8 ROLES ACTIVE • ৳ TAKA & BKASH ESCROW'
+      },
+      bn: {
+        brand: 'ফ্রেম. বিডি',
+        tagline: 'বাংলাদেশের ক্রিয়েটিভ ও ক্যামেরা কালেক্টিভ',
+        navHome: 'হোম',
+        navBooking: 'বুকিং',
+        navShopping: 'শপিং',
+        proInbox: 'প্রো ইনবক্স',
+        listGear: '+ গিয়ার লিস্ট',
+        adminConsole: 'অ্যাডমিন কনসোল',
+        logoutSwitch: 'অ্যাকাউন্ট / লগআউট',
+        signIn: 'লগইন করুন',
+        createAccount: 'নতুন অ্যাকাউন্ট',
+        selectRolePrompt: 'চালিয়ে যেতে আপনার রোল নির্বাচন করুন',
+        phoneEmail: 'ফোন নম্বর বা ইমেইল',
+        password: 'পাসওয়ার্ড',
+        fullName: 'পূর্ণ নাম',
+        cityLabel: 'শহর / এলাকা (যেমন: ধানমন্ডি, ঢাকা)',
+        signInBtn: 'প্ল্যাটফর্মে প্রবেশ করুন',
+        registerBtn: 'ডেমো অ্যাকাউন্ট তৈরি করুন',
+        quickDemo: 'এক ক্লিকে দ্রুত ডেমো অ্যাক্সেস:',
+        heroStat1: '২,৪০০+ ক্রিয়েটিভ',
+        heroStat1Sub: 'ঢাকা, চট্টগ্রাম ও সিলেট',
+        heroStat2: 'বিকাশ ও নগদ',
+        heroStat2Sub: '৩০% অ্যাডভান্স এসক্রো সুরক্ষা',
+        heroStat3: 'ভেরিফায়েড গিয়ার',
+        heroStat3Sub: 'এনআইডি ভেরিফায়েড ঢাকা রেন্টাল',
+        // Home
+        homeEyebrow: 'সকল রোলের ক্রিয়েটিভ জার্নাল • বাংলাদেশ',
+        homeTitle: 'স্টুডিও ফিড।',
+        homeSub: 'আপনার কাজ, ছবি, আইডিয়া ও বিটিএস শেয়ার করুন এবং ক্লায়েন্টদের সরাসরি ফিডব্যাক নিন।',
+        composerPlaceholder: 'আপনার ক্রিয়েটিভ ভাবনা, হলুদ/বিয়ের ছবি বা লাইটিং আইডিয়া শেয়ার করুন...',
+        publishBtn: 'পোস্ট করুন',
+        quickAttach: 'দ্রুত ছবি যোগ:',
+        visibleAll: 'বাংলাদেশের সকল ক্রিয়েটিভ ও ক্লায়েন্টদের জন্য দৃশ্যমান',
+        allRoles: 'সব রোল',
+        clientFeedback: 'ক্লায়েন্ট ফিডব্যাক',
+        viewProfileHire: 'প্রোফাইল ও হায়ার',
+        writeFeedback: 'মতামত লিখুন:',
+        send: 'পাঠান',
+        trendingTitle: 'বিডি স্টুডিওতে ট্রেন্ডিং',
+        topRatedTitle: 'বাংলাদেশের সেরা ক্রিয়েটিভ',
+        seeAll: 'সব দেখুন',
+        hireTalent: 'ট্যালেন্ট হায়ার',
+        gearShop: 'ক্যামেরা শপ',
+        // Booking
+        bookingEyebrow: 'বাংলাদেশের বাছাইকৃত ভিজ্যুয়াল ট্যালেন্ট',
+        bookingTitle: 'ক্রিয়েটিভ বুক করুন।',
+        bookingSub: 'আপনার বাজেট (৳ টাকা) ও অভিজ্ঞতা অনুযায়ী ফটোগ্রাফার, সিনেমাটোগ্রাফার, এডিটর, ড্রোন পাইলট ও ইভেন্ট ম্যানেজার হায়ার করুন।',
+        allCreatives: 'সব ক্রিয়েটিভ',
+        searchBooking: 'নাম, ঢাকা, চট্টগ্রাম, হলুদ, এফপিভি খুঁজুন...',
+        budgetAll: 'বাজেট: সব (৳)',
+        budget1: '৳২০,০০০ এর নিচে',
+        budget2: '৳২০,০০০ – ৳৬০,০০০',
+        budget3: '৳৬০,০০০ – ৳১,২০,০০০',
+        budget4: '৳১,২০,০০০+',
+        expAll: 'অভিজ্ঞতা: সব',
+        exp1: '১ – ৫ বছর',
+        exp2: '৬ – ৮ বছর',
+        exp3: '৯+ বছর (চিফ)',
+        sortRating: 'সাজান: সর্বোচ্চ রেটিং',
+        sortBudget: 'সাজান: কম থেকে বেশি বাজেট',
+        sortExp: 'সাজান: সর্বোচ্চ অভিজ্ঞতা',
+        startingAt: 'শুরু মাত্র',
+        yrsExp: 'বছর অভিজ্ঞতা',
+        portfolio: 'পোর্টফোলিও',
+        hire: 'বুক করুন',
+        resetFilters: 'ফিল্টার রিসেট',
+        noCreatives: 'এই ফিল্টারে কোনো ক্রিয়েটিভ পাওয়া যায়নি।',
+        // Shopping
+        shopEyebrow: 'ঢাকা ক্যামেরা এক্সচেঞ্জ ও রেন্টাল ভল্ট',
+        shopTitle: 'ক্যামেরা ও গিয়ার।',
+        sellCameraBtn: '+ ক্যামেরা বিক্রি করুন',
+        shopAll: 'সব প্রোডাক্ট',
+        shopBuySell: 'ক্যামেরা কেনা-বেচা',
+        shopRent: 'ক্যামেরা ভাড়া',
+        shopNewAcc: 'নতুন ক্যামেরা ও এক্সেসরিজ',
+        searchShop: 'Sony A7 IV, FX3, Canon R6, DJI খুঁজুন...',
+        condAll: 'অবস্থা: সব',
+        condNew: 'ব্র্যান্ড নিউ (অফিশিয়াল)',
+        condUsed: 'ব্যবহৃত (প্রি-ওনড)',
+        condRent: 'ভাড়ার জন্য (ঢাকা)',
+        sortFeatured: 'সাজান: জনপ্রিয়',
+        sortPriceAsc: 'দাম: কম থেকে বেশি',
+        sortPriceDesc: 'দাম: বেশি থেকে কম',
+        dayUnit: '/দিন',
+        depositLabel: 'ফেরতযোগ্য ডিপোজিট',
+        configureRental: 'ভাড়া নির্ধারণ',
+        addToCart: 'কার্টে যোগ করুন',
+        listedBy: 'বিক্রেতা',
+        // Modals & Payments
+        payMethodTitle: 'পেমেন্ট মাধ্যম নির্বাচন করুন',
+        advanceNote: 'ইভেন্টের তারিখ লক করতে বিকাশ/নগদে ৩০% অ্যাডভান্স করুন। বাকি ৭০% ইভেন্টের দিন পরিশোধযোগ্য।',
+        confirmBooking: 'বুকিং নিশ্চিত করুন',
+        payAdvanceNow: 'অ্যাডভান্স দিয়ে বুক করুন',
+        cartTitle: 'শপিং কার্ট।',
+        ordersTitle: 'বুকিং ও অর্ডার।',
+        proInboxTitle: 'প্রো ইনবক্স ও অর্ডার।',
+        emptyCart: 'আপনার কার্ট খালি।',
+        emptyCartSub: 'ক্যামেরা, লেন্স ও ঢাকার সিনেমা রেন্টাল দেখুন।',
+        subtotal: 'সাবটোটাল',
+        totalDue: 'মোট পরিশোধযোগ্য',
+        completeCheckout: 'অর্ডার সম্পন্ন করুন',
+        incomingRequests: 'নতুন ক্লায়েন্ট রিকোয়েস্ট',
+        myBookings: 'আমার ক্রিয়েটিভ বুকিং',
+        myOrders: 'ক্যামেরা ক্রয় ও ভাড়া',
+        accept: 'গ্রহণ করুন',
+        decline: 'বাতিল',
+        adminTitle: 'ফ্রেম. বিডি অ্যাডমিন কনসোল',
+        verifyQueue: 'এনআইডি ও ক্রিয়েটিভ ভেরিফিকেশন',
+        feedMod: 'ফিড মডারেশন',
+        approve: 'অনুমোদন',
+        reject: 'বাতিল',
+        remove: 'মুছুন',
+        footerRight: '৮টি রোল সক্রিয় • ৳ টাকা ও বিকাশ এসক্রো'
+      }
+    };
+
+    function t(key) {
+      return I18N[state.lang][key] || I18N.en[key] || key;
+    }
+
+    // =========================================================
+    // 3. 8 ROLES & BANGLADESH DEMO IDENTITIES
+    // =========================================================
+    const ROLES = [
+      {
+        id: 'Customer',
+        en: 'Customer',
+        bn: 'কাস্টমার',
+        name: 'Farhana Rahman',
+        nameBn: 'ফারহানা রহমান',
+        location: 'Gulshan, Dhaka',
+        phone: '+880 1711-248910',
+        email: 'farhana@framebd.com',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Hiring wedding & lifestyle creatives in Dhaka & Chattogram.', bn: 'ঢাকা ও চট্টগ্রামে বিয়ে ও লাইফস্টাইল ক্রিয়েটিভ খুঁজছেন।' }
+      },
+      {
+        id: 'Photographer',
+        en: 'Photographer',
+        bn: 'ফটোগ্রাফার',
+        name: 'Tanvir Ahmed · Chitrogolpo',
+        nameBn: 'তানভীর আহমেদ · চিত্রগল্প',
+        location: 'Dhanmondi, Dhaka',
+        phone: '+880 1715-882341',
+        email: 'tanvir@chitrogolpo-demo.bd',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Chief storytelling wedding photographer at Chitrogolpo Collective.', bn: 'চিত্রগল্প কালেক্টিভের চিফ ওয়েডিং স্টোরিটেলিং ফটোগ্রাফার।' }
+      },
+      {
+        id: 'Cinematographer',
+        en: 'Cinematographer',
+        bn: 'সিনেমাটোগ্রাফার',
+        name: 'Rafiqul Islam · Snapshot BD',
+        nameBn: 'রফিকুল ইসলাম · স্ন্যাপশট বিডি',
+        location: 'Banani, Dhaka',
+        phone: '+880 1819-441092',
+        email: 'rafiq@snapshotbd-demo.bd',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80',
+        bio: { en: '4K wedding cinema & commercial director of photography.', bn: '৪কে ওয়েডিং সিনেমা ও কমার্শিয়াল ডিরেক্টর অব ফটোগ্রাফি।' }
+      },
+      {
+        id: 'Editor',
+        en: 'Editor (Photo + Video)',
+        bn: 'এডিটর (ফটো ও ভিডিও)',
+        name: 'Nabil Hasan · Dhaka Grade Lab',
+        nameBn: 'নাবিল হাসান · ঢাকা গ্রেড ল্যাব',
+        location: 'Mirpur DOHS, Dhaka',
+        phone: '+880 1912-330918',
+        email: 'nabil@dhakagradelab.bd',
+        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'DaVinci Resolve colorist & high-end wedding retoucher.', bn: 'দাভিঞ্চি রিজলভ কালারিস্ট ও ওয়েডিং ফটো রিটাচার।' }
+      },
+      {
+        id: 'Drone Pilot',
+        en: 'Drone Pilot (FPV + Aerial)',
+        bn: 'ড্রোন পাইলট (FPV ও এরিয়াল)',
+        name: 'Ashfaqur Chowdhury · SkyFPV BD',
+        nameBn: 'আশফাকুর চৌধুরী · স্কাইএফপিভি বিডি',
+        location: 'Uttara, Dhaka',
+        phone: '+880 1678-901234',
+        email: 'ashfaq@skyfpv.bd',
+        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Indoor FPV Cinewhoop & Cox’s Bazar aerial specialist.', bn: 'ইনডোর এফপিভি সিনেহুপ ও কক্সবাজার এরিয়াল বিশেষজ্ঞ।' }
+      },
+      {
+        id: 'Event Management',
+        en: 'Event Management',
+        bn: 'ইভেন্ট ম্যানেজমেন্ট',
+        name: 'Shohag Events & Decor',
+        nameBn: 'সোহাগ ইভেন্টস ও ডেকোর',
+        location: 'Bashundhara R/A, Dhaka',
+        phone: '+880 1713-556780',
+        email: 'hello@shohagevents.bd',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Luxury Gaye Holud, Biye & ICCB corporate stage production.', bn: 'গায়ে হলুদ, বিয়ে ও আইসিসিবি কর্পোরেট স্টেজ প্রোডাকশন।' }
+      },
+      {
+        id: 'Camera Shop',
+        en: 'Camera Shop & Rental',
+        bn: 'ক্যামেরা শপ ও রেন্টাল',
+        name: 'SS Camera & Baitul Mukarram Gear',
+        nameBn: 'এসএস ক্যামেরা ও বায়তুল মোকাররম গিয়ার',
+        location: 'Baitul Mukarram / Bashundhara City',
+        phone: '+880 1711-990022',
+        email: 'sales@sscamerabd.com',
+        avatar: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Official cameras, pre-owned gear & insured Dhaka rentals.', bn: 'অফিশিয়াল ক্যামেরা, প্রি-ওনড গিয়ার ও ঢাকা রেন্টাল সার্ভিস।' }
+      },
+      {
+        id: 'Admin',
+        en: 'Admin',
+        bn: 'অ্যাডমিন',
+        name: 'FRAME. BD Admin (Dhaka HQ)',
+        nameBn: 'ফ্রেম. বিডি অ্যাডমিন (ঢাকা)',
+        location: 'Banani HQ, Dhaka',
+        phone: '+880 1700-000100',
+        email: 'admin@framebd.com',
+        avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=160&q=80',
+        bio: { en: 'Platform governance, NID verification & Taka escrow.', bn: 'প্ল্যাটফর্ম মডারেশন, এনআইডি ভেরিফিকেশন ও টাকা এসক্রো।' }
+      }
+    ];
+
+    const BD_PAYMENTS = [
+      { id: 'bkash', en: 'bKash', bn: 'বিকাশ', sub: '017XX-XXXXXX Merchant', color: '#E2136E' },
+      { id: 'nagad', en: 'Nagad', bn: 'নগদ', sub: 'Instant Mobile Pay', color: '#F6921E' },
+      { id: 'rocket', en: 'Rocket', bn: 'রকেট', sub: 'DBBL Mobile Banking', color: '#8C3494' },
+      { id: 'ssl', en: 'SSLCommerz / Cards', bn: 'এসএসএলকমার্জ / কার্ড', sub: 'Visa, Mastercard, Citytouch', color: '#1D4ED8' },
+      { id: 'cash', en: 'Cash on Venue / Pickup', bn: 'ভেন্যু / অফিসে ক্যাশ', sub: 'Pay in person (Dhaka)', color: '#15803D' }
+    ];
+
+    const QUICK_SAMPLE_PHOTOS = [
+      { label: 'Old Dhaka Golden Hour', url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80' },
+      { label: 'Holud 4K BTS', url: 'https://images.unsplash.com/photo-1579566346927-c68383817a25?auto=format&fit=crop&w=1000&q=80' },
+      { label: 'Cox’s Bazar FPV', url: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1000&q=80' },
+      { label: 'Sony A7 IV Kit', url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80' }
+    ];
+
+    function getRoleObj(roleId) {
+      return ROLES.find(r => r.id === roleId) || ROLES[0];
+    }
+    function roleLabel(roleId) {
+      const r = getRoleObj(roleId);
+      return state.lang === 'bn' ? r.bn : r.en;
+    }
+    function isCreativeRole(roleId) {
+      return ['Photographer', 'Cinematographer', 'Editor', 'Drone Pilot', 'Event Management'].includes(roleId);
+    }
+
+    // =========================================================
+    // 4. APPLICATION STATE & BANGLADESH DEMO DATA
+    // =========================================================
+    const state = {
+      isLoggedIn: false,
+      authTab: 'signin', // 'signin' | 'register'
+      selectedLoginRole: 'Customer',
+      lang: 'en', // 'en' | 'bn'
+      page: 'home', // 'home' | 'booking' | 'shopping'
+      role: 'Customer',
+      selectedPayment: 'bkash',
+
+      // Filters
+      feedRoleFilter: 'All',
+      composerImage: '',
+      expandedComments: { 1: true },
+      bookingRoleTab: 'All',
+      bookingSearch: '',
+      bookingBudget: 'all',
+      bookingExp: 'all',
+      bookingSort: 'rating',
+      shopTab: 'All',
+      shopSearch: '',
+      shopCondition: 'All',
+      shopSort: 'featured',
+
+      // Creatives (Chitrogolpo & Snapshot BD inspired)
+      creatives: [
+        {
+          id: 1,
+          name: 'Chitrogolpo Collective · Tanvir Ahmed',
+          role: 'Photographer',
+          city: 'Dhanmondi, Dhaka',
+          experience: 9,
+          startingRate: 25000,
+          rating: 4.9,
+          reviewsCount: 64,
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'Signature Bengali wedding storytelling inspired by river narratives. Candid Akd, Gaye Holud, and timeless bridal portraits across Dhaka & Sylhet.',
+            bn: 'বাঙালি বিয়ের আবেগঘন স্টোরিটেলিং ফটোগ্রাফি। আকদ, গায়ে হলুদ ও রিসেপশনের প্রাণবন্ত মুহূর্ত ক্যামেরাবন্দী করি।'
+          },
+          specialties: ['Akd & Holud', 'Biye Storytelling', 'Luxury Photobook', 'Destination'],
+          gearKit: ['Sony A7R V', 'Sony 50mm f/1.2 GM', 'Godox AD600 Pro', '35mm f/1.4 GM'],
+          packages: [
+            { name: 'Intimate Akd / Holud', price: 25000, detail: '1 Senior Photographer • 5 hrs • 180 edited photos + online gallery' },
+            { name: 'River Jadukata Signature', price: 79999, detail: '3 Photographers + Lead • Full day • 400 edits + Luxury Photobook' },
+            { name: 'River Bangali Grand', price: 135000, detail: 'Chief + 3 Photographers + 2 Cinematographers + Drone + Pre-wedding' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80'
+          ],
+          reviews: [
+            { author: 'Nusrat Jahan', rating: 5, date: '3 days ago', text: 'River Jadukata package was worth every Taka. Our Holud and Biye frames look like cinema stills!' }
+          ]
+        },
+        {
+          id: 2,
+          name: 'Snapshot BD Studio · Rafiqul Islam',
+          role: 'Cinematographer',
+          city: 'Banani, Dhaka',
+          experience: 11,
+          startingRate: 20000,
+          rating: 4.9,
+          reviewsCount: 52,
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1579566346927-c68383817a25?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'Multi-day wedding cinema & commercial production house in Banani. Known for emotional 4K trailers, sync audio, and full Holud-Biye-Bou Bhat bundles.',
+            bn: 'বনানীর জনপ্রিয় ওয়েডিং সিনেমা ও কমার্শিয়াল প্রোডাকশন হাউস। ৪কে ট্রেইলার ও ৩ দিনের সম্পূর্ণ প্যাকেজে অভিজ্ঞ।'
+          },
+          specialties: ['4K Wedding Film', '3-Day Bundle', 'Sony FX3 / FX6', 'Same-Day Edit'],
+          gearKit: ['Sony FX6 + FX3', 'DJI RS 4 Pro', 'DJI Mic 2', 'Zeiss CP.3 Primes'],
+          packages: [
+            { name: 'Essential Single Event Film', price: 20000, detail: '1 Senior Cinematographer • 6 hrs • 3-min 4K trailer + full video' },
+            { name: 'Standard Photo + Cine Combo', price: 35000, detail: '2 Photographers + 1 Cinematographer • Holud or Wedding' },
+            { name: '3-Day Celebration Bundle', price: 120000, detail: 'Holud + Biye + Bou Bhat • Chief + Senior Crew • 4K Cinema Film + Reels' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1579566346927-c68383817a25?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=900&q=80'
+          ],
+          showreelTitle: 'Snapshot BD 2026 Dhaka Wedding 4K Showreel (02:30)',
+          reviews: [
+            { author: 'Mahmudul Hasan', rating: 4.9, date: '1 week ago', text: 'Booked the 3-Day Celebration Bundle for our ICCB reception. Punctual crew and stunning 4K trailer.' }
+          ]
+        },
+        {
+          id: 3,
+          name: 'Mehedi Portraits · Farzana Kabir',
+          role: 'Photographer',
+          city: 'Gulshan 2, Dhaka',
+          experience: 6,
+          startingRate: 18000,
+          rating: 4.8,
+          reviewsCount: 39,
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'All-female photography team option for complete bridal & Mehendi privacy, plus dreamy outdoor couple editorials in Sajek & Purbachal.',
+            bn: 'ব্রাইডাল ও মেহেদী অনুষ্ঠানের সম্পূর্ণ প্রাইভেসির জন্য অল-ফিমেল ফটোগ্রাফি টিম এবং সাজেক ও পূর্বাচলে আউটডোর শুট।'
+          },
+          specialties: ['All-Female Crew', 'Bridal Mehendi', 'Sajek Outdoor', 'Editorial Portraits'],
+          gearKit: ['Canon EOS R6 Mark II', 'RF 85mm f/1.2L', 'RF 28-70mm f/2L'],
+          packages: [
+            { name: 'Female Crew Bridal & Mehendi', price: 18000, detail: '2 Female Photographers • 5 hrs • Full privacy + 200 edits' },
+            { name: 'Couple Outdoor (Sajek / Purbachal)', price: 28000, detail: 'Full day editorial couple shoot + 120 retouched frames' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80'
+          ],
+          reviews: [
+            { author: 'Tasnim Sultana', rating: 5, date: '2 weeks ago', text: 'So comfortable having an all-female team for our Mehendi night. Gorgeous soft tones!' }
+          ]
+        },
+        {
+          id: 4,
+          name: 'Nabil Hasan · Dhaka Grade Lab',
+          role: 'Editor',
+          city: 'Mirpur DOHS, Dhaka',
+          experience: 7,
+          startingRate: 6000,
+          rating: 4.9,
+          reviewsCount: 47,
+          verified: true,
+          isEditor: true,
+          avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'DaVinci Resolve film-emulation colorist, wedding highlight editor, and RAW photo retouching lab serving studios across Bangladesh.',
+            bn: 'দাভিঞ্চি রিজলভ কালার গ্রেডিং, ওয়েডিং হাইলাইট এডিটিং ও প্রফেশনাল র-ফটো রিটাচিং ল্যাব।'
+          },
+          specialties: ['DaVinci Color Grade', '300 RAW Retouch', 'TVC Post', 'Sound Design'],
+          gearKit: ['Mac Studio M2 Ultra', 'BenQ Reference Display', 'DaVinci Micro Panel'],
+          packages: [
+            { name: '300 RAW Wedding Photo Retouch', price: 6000, detail: '48h turnaround • Skin retouch + warm film color' },
+            { name: 'Wedding Highlight Cut & DaVinci Grade', price: 8500, detail: '3–5 min cinematic highlight + licensed music + 4K export' },
+            { name: 'Commercial TVC / Music Video Post', price: 24000, detail: 'Full offline/online edit + 2383 film grade + sound mix' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=900&q=80'
+          ],
+          reviews: [
+            { author: 'Snapshot BD', rating: 5, date: '5 days ago', text: 'Nabil turns S-Log3 footage into pure magic. Fastest turnaround in Dhaka.' }
+          ]
+        },
+        {
+          id: 5,
+          name: 'Ashfaqur Chowdhury · SkyFPV Bangladesh',
+          role: 'Drone Pilot',
+          city: 'Uttara & Cox’s Bazar',
+          experience: 5,
+          startingRate: 12000,
+          rating: 4.8,
+          reviewsCount: 31,
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'Certified FPV Cinewhoop & Mavic 3 Pro aerial pilot for ICCB/Radisson indoor flythroughs, Marine Drive chases, and Sylhet resort weddings.',
+            bn: 'আইসিসিবি ও রিসোর্ট ইনডোর এফপিভি ফ্লাইথ্রু এবং কক্সবাজার ও সিলেটের ডেস্টিনেশন ড্রোন পাইলট।'
+          },
+          specialties: ['Indoor FPV Cinewhoop', 'DJI Mavic 3 Pro', 'Cox’s Bazar Aerials', 'Venue Flythrough'],
+          gearKit: ['DJI Mavic 3 Pro Cine', '3.5" Ducted Indoor FPV', 'DJI Avata 2', '5" Long-Range FPV'],
+          packages: [
+            { name: 'DJI Mavic 3 Pro Wedding Aerial', price: 12000, detail: 'Venue flyover + Couple Sunset Shots (4K 60fps)' },
+            { name: 'Indoor FPV Cinewhoop Flythrough', price: 18000, detail: 'ICCB / Radisson / Resort dynamic one-take interior flight' },
+            { name: 'Cox’s Bazar / Sylhet Destination Pack', price: 35000, detail: '2-day FPV + Heavy-lift aerials + RAW clips' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=900&q=80'
+          ],
+          showreelTitle: 'Marine Drive FPV & Dhaka Resort Flythrough (01:45)',
+          reviews: [
+            { author: 'Shohag Events', rating: 4.9, date: '2 weeks ago', text: 'Flew safely inside Radisson Blu ballroom over 500 guests for an unforgettable entry shot.' }
+          ]
+        },
+        {
+          id: 6,
+          name: 'Shohag Events & Royal Decor',
+          role: 'Event Management',
+          city: 'Bashundhara R/A, Dhaka',
+          experience: 10,
+          startingRate: 48000,
+          rating: 4.9,
+          reviewsCount: 58,
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80',
+          cover: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=80',
+          bio: {
+            en: 'End-to-end Gaye Holud marigold folk stages, Sena Malancha & ICCB royal Biye decor, and Dhaka corporate summits.',
+            bn: 'গায়ে হলুদের গাঁদা ফুলের স্টেজ, সেনা মালঞ্চ ও আইসিসিবি বিয়ের রাজকীয় ডেকোর এবং কর্পোরেট ইভেন্ট।'
+          },
+          specialties: ['Gaye Holud Stage', 'ICCB / Sena Malancha', 'Floral Chandelier', 'Corporate Summit'],
+          gearKit: ['LED Wall 4K', 'Truss & Concert Rig', 'Fresh Floral Studio', '30-Person Crew'],
+          packages: [
+            { name: 'Gaye Holud Floral & Folk Stage', price: 48000, detail: 'Marigold stage, warm lighting, sound & traditional floor seating' },
+            { name: 'Corporate Summit & Brand Launch', price: 95000, detail: 'LED wall, stage rig, sound & hospitality team' },
+            { name: 'Complete Biye & Reception Production', price: 165000, detail: 'ICCB / Sena Malancha full decor, entry tunnel & floral chandelier' }
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=900&q=80'
+          ],
+          reviews: [
+            { author: 'Farhana Rahman', rating: 5, date: '1 month ago', text: 'Our Sena Malancha reception looked straight out of a magazine. Zero stress for the family!' }
+          ]
+        }
+      ],
+
+      // Home Feed Posts (BD Context)
+      posts: [
+        {
+          id: 1,
+          author: 'Tanvir Ahmed · Chitrogolpo',
+          handle: '@chitrogolpo.bd',
+          role: 'Photographer',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80',
+          creativeId: 1,
+          timestamp: '2h ago',
+          tag: 'Showcase',
+          text: {
+            en: 'Golden hour bridal portrait near Lalbagh Fort, Old Dhaka. Shot on Sony A7R V + 50mm f/1.2 GM with natural afternoon bounce. Would love feedback on the warm terracotta tones!',
+            bn: 'পুরান ঢাকার লালবাগ কেল্লার পাশে গোধূলি আলোয় ব্রাইডাল পোর্ট্রেট। Sony A7R V ও 50mm f/1.2 GM দিয়ে তোলা। রঙের টোন কেমন লাগলো জানাবেন!'
+          },
+          image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1100&q=80',
+          likes: 128,
+          liked: false,
+          comments: [
+            { author: 'Farhana Rahman', role: 'Customer', text: 'Absolutely timeless! Saving your River Jadukata package for my cousin’s December wedding.' }
+          ]
+        },
+        {
+          id: 2,
+          author: 'Farhana Rahman',
+          handle: '@farhana.dhaka',
+          role: 'Customer',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
+          creativeId: null,
+          timestamp: '4h ago',
+          tag: 'Hiring Brief',
+          text: {
+            en: 'Looking for a Photographer + Drone pilot for my sister’s Gaye Holud in Chattogram next month. Total budget around ৳55,000. Please drop your portfolio links or comment below!',
+            bn: 'আগামী মাসে চট্টগ্রামে আমার বোনের গায়ে হলুদের জন্য একজন ফটোগ্রাফার ও ড্রোন পাইলট খুঁজছি। বাজেট আনুমানিক ৳৫৫,০০০। আগ্রহীরা কমেন্ট করুন!'
+          },
+          image: '',
+          likes: 34,
+          liked: false,
+          comments: [
+            { author: 'Ashfaqur Chowdhury · SkyFPV BD', role: 'Drone Pilot', text: 'Available in Chattogram! We can do Mavic 3 Pro + Indoor FPV for ৳18,000.' }
+          ]
+        },
+        {
+          id: 3,
+          author: 'Ashfaqur Chowdhury · SkyFPV BD',
+          handle: '@skyfpv.bd',
+          role: 'Drone Pilot',
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=160&q=80',
+          creativeId: 5,
+          timestamp: '6h ago',
+          tag: 'BTS',
+          text: {
+            en: 'One-take FPV chase along Cox’s Bazar Marine Drive at sunrise! Carrying a full 4K cinema payload at 70 km/h with zero jello. #SkyFPVBD #CoxsBazar',
+            bn: 'ভোরের আলোয় কক্সবাজার মেরিন ড্রাইভে ওয়ান-টেক এফপিভি চেজ! ৪কে সিনেমা ক্যামেরা নিয়ে স্মুথ শট। #SkyFPVBD'
+          },
+          image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1100&q=80',
+          likes: 92,
+          liked: true,
+          comments: []
+        },
+        {
+          id: 4,
+          author: 'SS Camera & Baitul Mukarram Gear',
+          handle: '@sscamera.dhaka',
+          role: 'Camera Shop',
+          avatar: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=160&q=80',
+          creativeId: null,
+          timestamp: '1d ago',
+          tag: 'Gear Stock',
+          text: {
+            en: 'Fresh stock alert at Bashundhara City & Baitul Mukarram! Brand new Sony A7 IV (৳1,94,000) and DJI Mic 2 (৳34,500) ready for same-day Dhaka delivery or rental.',
+            bn: 'বসুন্ধরা সিটি ও বায়তুল মোকাররমে নতুন স্টক এসেছে! ব্র্যান্ড নিউ Sony A7 IV (৳১,৯৪,০০০) এবং DJI Mic 2 (৳৩৪,৫০০) এখনই অর্ডার করুন।'
+          },
+          image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1100&q=80',
+          likes: 51,
+          liked: false,
+          comments: []
+        }
+      ],
+
+      // Shopping Catalog (All Prices in ৳ Taka)
+      shopItems: [
+        // 1. Camera Buy & Sell (Pre-owned)
+        {
+          id: 101,
+          section: 'Camera Buy & Sell',
+          badge: 'Pre-Owned',
+          condition: 'Pre-Owned',
+          brand: 'Sony',
+          title: 'Used Sony A7 IV + Sigma 24-70mm f/2.8 Art',
+          specs: 'Shutter: 4,200 • Mint Boxed • Dhanmondi, Dhaka',
+          price: 252000,
+          originalPrice: 295000,
+          seller: 'Tanvir Ahmed (Dhanmondi)',
+          image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 102,
+          section: 'Camera Buy & Sell',
+          badge: 'Pre-Owned',
+          condition: 'Pre-Owned',
+          brand: 'Canon',
+          title: 'Used Canon EOS R6 Mark II Body',
+          specs: 'Shutter: 8,100 • 2 Batteries • Uttara, Dhaka',
+          price: 158000,
+          originalPrice: 182000,
+          seller: 'Rashedul Karim (Uttara)',
+          image: 'https://images.unsplash.com/photo-1510127034890-ba27508e9f1c?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 103,
+          section: 'Camera Buy & Sell',
+          badge: 'Pre-Owned',
+          condition: 'Pre-Owned',
+          brand: 'Fujifilm',
+          title: 'Used Fujifilm X-T5 + 23mm f/1.4',
+          specs: 'Mint Condition • 40MP APS-C • Sylhet',
+          price: 165000,
+          originalPrice: 198000,
+          seller: 'Zarif Chowdhury (Sylhet)',
+          image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 104,
+          section: 'Camera Buy & Sell',
+          badge: 'Pre-Owned',
+          condition: 'Pre-Owned',
+          brand: 'DJI',
+          title: 'Used DJI Avata 2 FPV Fly More Combo',
+          specs: '3 Batteries + Goggles 3 • Banani, Dhaka',
+          price: 98000,
+          originalPrice: 118000,
+          seller: 'SkyFPV BD (Banani)',
+          image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=800&q=80'
+        },
+        // 2. Camera Rent (Dhaka Daily Rental)
+        {
+          id: 201,
+          section: 'Camera Rent',
+          badge: 'Rent • Dhaka',
+          condition: 'For Rent',
+          brand: 'Sony Cinema',
+          title: 'Sony FX3 Full-Frame Cinema Camera',
+          specs: '4K 120p • Dual CFexpress • NID + Deposit Required',
+          dailyRate: 3000,
+          deposit: 10000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1579566346927-c68383817a25?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 202,
+          section: 'Camera Rent',
+          badge: 'Rent • Dhaka',
+          condition: 'For Rent',
+          brand: 'Sony',
+          title: 'Sony A7 IV + 24-70mm f/2.8 GM II',
+          specs: '33MP Full-Frame • 2x FZ100 Batteries • Dhaka Pickup',
+          dailyRate: 4000,
+          deposit: 10000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 203,
+          section: 'Camera Rent',
+          badge: 'Rent • Dhaka',
+          condition: 'For Rent',
+          brand: 'Sony Cinema',
+          title: 'Sony FX6 + Zeiss CP.3 Cine Prime Kit',
+          specs: 'Commercial Production Ready • V-Mount Rig',
+          dailyRate: 8000,
+          deposit: 20000,
+          seller: 'Dhaka Cine Rental House',
+          image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 204,
+          section: 'Camera Rent',
+          badge: 'Rent • Dhaka',
+          condition: 'For Rent',
+          brand: 'DJI',
+          title: 'DJI Air 3S / Mavic 3 Pro Aerial Kit',
+          specs: '3 Batteries • ND Filter Set • RC 2 Controller',
+          dailyRate: 5500,
+          deposit: 15000,
+          seller: 'SkyFPV BD Rentals',
+          image: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 205,
+          section: 'Camera Rent',
+          badge: 'Rent • Dhaka',
+          condition: 'For Rent',
+          brand: 'DJI',
+          title: 'DJI RS 4 Pro Gimbal + DJI Mic 2',
+          specs: 'Carbon Fiber Stabilizer + Wireless Dual Mic',
+          dailyRate: 1500,
+          deposit: 5000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1589872307379-0ffdf9829123?auto=format&fit=crop&w=800&q=80'
+        },
+        // 3. Buy Camera & Accessories (Brand New Official Warranty)
+        {
+          id: 301,
+          section: 'Buy Camera & Accessories',
+          badge: 'Official New',
+          condition: 'New',
+          brand: 'Sony',
+          title: 'Sony A7 IV Mirrorless (Body Only)',
+          specs: 'Brand New • 2-Year Service Warranty • Bashundhara City',
+          price: 194000,
+          originalPrice: 205000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 302,
+          section: 'Buy Camera & Accessories',
+          badge: 'Official New',
+          condition: 'New',
+          brand: 'Canon',
+          title: 'Canon EOS R6 Mark II (Body Only)',
+          specs: 'Brand New • 40fps Electronic Shutter • Official Box',
+          price: 182000,
+          originalPrice: 192000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1510127034890-ba27508e9f1c?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 303,
+          section: 'Buy Camera & Accessories',
+          badge: 'Accessory',
+          condition: 'New',
+          brand: 'DJI',
+          title: 'DJI Mic 2 (2 TX + 1 RX + Charging Case)',
+          specs: '32-Bit Float Internal Recording • Intelligent Noise Cancel',
+          price: 34500,
+          originalPrice: 36500,
+          seller: 'FRAME. BD Direct',
+          image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 304,
+          section: 'Buy Camera & Accessories',
+          badge: 'Accessory',
+          condition: 'New',
+          brand: 'Godox',
+          title: 'Godox V1 Pro TTL Flash + Softbox',
+          specs: 'Round Head • USB-C Detachable Sub-Flash • Sony/Canon',
+          price: 28500,
+          originalPrice: 31000,
+          seller: 'FRAME. BD Direct',
+          image: 'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 305,
+          section: 'Buy Camera & Accessories',
+          badge: 'Accessory',
+          condition: 'New',
+          brand: 'Sony',
+          title: 'Sony CFexpress Type A 160GB TOUGH',
+          specs: '800MB/s Read • 4K 120p Ready • Official',
+          price: 26000,
+          originalPrice: 28000,
+          seller: 'SS Camera & Baitul Mukarram Gear',
+          image: 'https://images.unsplash.com/photo-1500634245200-e5245c7574ef?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 306,
+          section: 'Buy Camera & Accessories',
+          badge: 'Accessory',
+          condition: 'New',
+          brand: 'Peak Design',
+          title: 'Peak Design Everyday Sling 6L',
+          specs: 'Weatherproof 400D Shell • Fits Mirrorless + 2 Lenses',
+          price: 14500,
+          originalPrice: 16000,
+          seller: 'FRAME. BD Direct',
+          image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80'
+        }
+      ],
+
+      // Cart, Bookings & Orders
+      cart: [],
+      bookings: [
+        {
+          id: 'BK-8801',
+          creativeName: 'Chitrogolpo Collective · Tanvir Ahmed',
+          role: 'Photographer',
+          packageName: 'River Jadukata Signature',
+          date: '2026-12-24',
+          budget: 79999,
+          advancePaid: 24000,
+          paymentMethod: 'bKash',
+          brief: 'Sena Malancha Biye & Reception coverage.',
+          status: 'Confirmed'
+        }
+      ],
+      proInbox: [
+        {
+          id: 'REQ-401',
+          clientName: 'Farhana Rahman (Gulshan)',
+          packageName: 'Intimate Akd / Holud',
+          date: '2026-12-19',
+          budget: 25000,
+          paymentMethod: 'bKash (30% Advance)',
+          brief: 'Home Akd ceremony in Gulshan 2, afternoon natural light.',
+          status: 'Pending'
+        },
+        {
+          id: 'REQ-402',
+          clientName: 'Dr. Saiful Islam (Banani)',
+          packageName: 'River Bangali Grand',
+          date: '2027-01-08',
+          budget: 135000,
+          paymentMethod: 'Nagad (30% Advance)',
+          brief: 'ICCB Hall 4 full wedding + drone + pre-wedding.',
+          status: 'Pending'
+        }
+      ],
+      orders: [
+        {
+          id: 'ORD-510',
+          summary: 'Sony FX3 Full-Frame Cinema Camera (2 Days Rental)',
+          total: 6000,
+          deposit: 10000,
+          paymentMethod: 'bKash',
+          type: 'Rental',
+          date: 'Dec 06, 2026',
+          status: 'Active'
+        }
+      ],
+      pendingVerifications: [
+        { id: 'VER-BD1', name: 'Mehedi Hasan', role: 'Drone Pilot', credential: 'CAAB Drone Permit + NID #1995261092831', status: 'Pending' },
+        { id: 'VER-BD2', name: 'Chattogram Cine House', role: 'Camera Shop', credential: 'Trade License (CCC) + Shop Verification', status: 'Pending' },
+        { id: 'VER-BD3', name: 'Sadia Afrin', role: 'Photographer', credential: 'Portfolio Audit + Dhaka Studio NID', status: 'Pending' }
+      ]
+    };
+
+    // =========================================================
+    // 5. TOAST & LANGUAGE SWITCHER
+    // =========================================================
+    function toast(msg, tone = 'dark') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = tone === 'accent'
+        ? 'bg-[#D94E34] text-white border-[#BF3E26]'
+        : 'bg-[#111111] text-white border-[#292524]';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-full border shadow-xl text-xs font-medium transition-all duration-300 ${styles}`;
+      el.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      document.body.classList.toggle('lang-bn', l === 'bn');
+      renderApp();
+    }
+
+    function renderLangPill() {
+      return `
+        <div class="inline-flex items-center bg-white border border-[#E7E5E4] rounded-full p-0.5 shadow-xs">
+          <button type="button" onclick="setLang('en')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${state.lang==='en' ? 'bg-[#111111] text-white' : 'text-[#57534E] hover:text-[#111111]'}">EN</button>
+          <button type="button" onclick="setLang('bn')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${state.lang==='bn' ? 'bg-[#D94E34] text-white' : 'text-[#57534E] hover:text-[#111111]'}">বাংলা</button>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 6. ROOT RENDERER (LOGIN GATE VS MAIN APP)
+    // =========================================================
+    function renderApp() {
+      const root = document.getElementById('root-shell');
+      if (!state.isLoggedIn) {
+        root.innerHTML = renderLoginGate();
+      } else {
+        root.innerHTML = renderAuthenticatedShell();
+      }
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // FULL-SCREEN EDITORIAL LOGIN & SIGN-UP GATE
+    // ---------------------------------------------------------
+    function renderLoginGate() {
+      const selRole = getRoleObj(state.selectedLoginRole);
+      return `
+        <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-[#FAFAF9]">
+          <div class="max-w-md w-full space-y-5">
+            <!-- Top Row: Platform Name & Language Switch -->
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-baseline gap-1">
+                <span class="font-editorial text-3xl sm:text-4xl text-[#111111] tracking-tight">${t('brand')}</span>
+                <span class="w-2 h-2 rounded-full bg-[#D94E34] inline-block"></span>
+              </div>
+              ${renderLangPill()}
+            </div>
+
+            <!-- Minimal Centered Auth Card -->
+            <div class="bg-white border border-[#E7E5E4] rounded-2xl p-6 sm:p-8 shadow-sm">
+              <!-- Sign In / Create Account Segmented Pill Toggle -->
+              <div class="grid grid-cols-2 bg-[#FAFAF9] border border-[#E7E5E4] rounded-full p-1 mb-6">
+                <button type="button" onclick="state.authTab='signin'; renderApp();" class="py-2 rounded-full text-xs font-semibold transition-all ${state.authTab==='signin' ? 'bg-[#111111] text-white shadow-xs' : 'text-[#57534E] hover:text-[#111111]'}">${t('signIn')}</button>
+                <button type="button" onclick="state.authTab='register'; renderApp();" class="py-2 rounded-full text-xs font-semibold transition-all ${state.authTab==='register' ? 'bg-[#111111] text-white shadow-xs' : 'text-[#57534E] hover:text-[#111111]'}">${t('createAccount')}</button>
+              </div>
+
+              <!-- Minimal Credentials Form -->
+              <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <!-- Role Dropdown -->
+                <div>
+                  <label for="login-role" class="block font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">${state.lang==='bn' ? 'রোল' : 'Role'}</label>
+                  <div class="relative">
+                    <select id="login-role" onchange="selectLoginRole(this.value)" class="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#111111] cursor-pointer">
+                      ${ROLES.map(r => `
+                        <option value="${r.id}" ${state.selectedLoginRole === r.id ? 'selected' : ''}>${state.lang==='bn' ? r.bn : r.en}</option>
+                      `).join('')}
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-[#57534E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  </div>
+                </div>
+
+                <!-- Full Name (Create Account Mode Only) -->
+                ${state.authTab === 'register' ? `
+                  <div>
+                    <label for="reg-name" class="block font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">${t('fullName')}</label>
+                    <input id="reg-name" type="text" required value="${state.lang==='bn' ? selRole.nameBn : selRole.name}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs text-[#111111] focus:outline-none focus:border-[#111111]" />
+                  </div>
+                ` : ''}
+
+                <!-- Phone or Email -->
+                <div>
+                  <label for="login-id" class="block font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">${t('phoneEmail')}</label>
+                  <input id="login-id" type="text" required value="${selRole.phone}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-mono text-[#111111] focus:outline-none focus:border-[#111111]" />
+                </div>
+
+                <!-- Password -->
+                <div>
+                  <label for="login-pass" class="block font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-1.5">${t('password')}</label>
+                  <input id="login-pass" type="password" required value="••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs text-[#111111] focus:outline-none focus:border-[#111111]" />
+                </div>
+
+                <!-- Primary Submit Button -->
+                <button type="submit" class="w-full py-3 mt-2 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-bold transition-colors flex items-center justify-center gap-2">
+                  <span>${state.authTab==='signin' ? t('signIn') : t('createAccount')}</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLoginRole(roleId) {
+      state.selectedLoginRole = roleId;
+      renderApp();
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      state.role = state.selectedLoginRole;
+      state.isLoggedIn = true;
+      state.page = 'home';
+      renderApp();
+      toast(`${state.lang==='bn' ? 'স্বাগতম!' : 'Welcome!'} ${roleLabel(state.role)}`, 'accent');
+    }
+
+    function quickLogin(roleId) {
+      state.selectedLoginRole = roleId;
+      state.role = roleId;
+      state.isLoggedIn = true;
+      state.page = 'home';
+      renderApp();
+      toast(`${state.lang==='bn' ? 'লগইন সফল:' : 'Signed in as'} ${roleLabel(roleId)}`, 'accent');
+    }
+
+    function logoutToGate() {
+      state.isLoggedIn = false;
+      renderApp();
+    }
+
+    // ---------------------------------------------------------
+    // AUTHENTICATED PLATFORM SHELL (HEADER + MAIN + FOOTER)
+    // ---------------------------------------------------------
+    function renderAuthenticatedShell() {
+      const me = getRoleObj(state.role);
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      const orderCount = state.bookings.length + state.orders.length;
+
+      let wsBtn = '';
+      if (state.role === 'Admin') {
+        wsBtn = `<button onclick="openAdminModal()" class="px-3 py-1.5 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold transition-colors flex items-center gap-1.5"><i data-lucide="shield" class="w-3.5 h-3.5"></i><span>${t('adminConsole')}</span></button>`;
+      } else if (isCreativeRole(state.role)) {
+        const pendingCount = state.proInbox.filter(r => r.status === 'Pending').length;
+        wsBtn = `<button onclick="openDrawer('orders')" class="px-3 py-1.5 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-semibold transition-colors flex items-center gap-1.5"><i data-lucide="inbox" class="w-3.5 h-3.5"></i><span>${t('proInbox')} (${numLoc(pendingCount)})</span></button>`;
+      } else if (state.role === 'Camera Shop') {
+        wsBtn = `<button onclick="openSellCameraModal()" class="px-3 py-1.5 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-semibold transition-colors flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>${t('listGear')}</span></button>`;
+      }
+
+      return `
+        <!-- Top Navigation -->
+        <header class="sticky top-0 z-40 bg-[#FAFAF9]/90 backdrop-blur-xl border-b border-[#E7E5E4]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-5">
+                <button onclick="setPage('home')" class="flex items-baseline gap-0.5 group focus:outline-none">
+                  <span class="font-editorial text-2xl sm:text-3xl text-[#111111] tracking-tight">${t('brand')}</span>
+                  <span class="w-2 h-2 rounded-full bg-[#D94E34] inline-block mb-0.5"></span>
+                </button>
+                <nav class="hidden md:flex items-center gap-1">
+                  ${['home','booking','shopping'].map(p => {
+                    const label = p==='home' ? t('navHome') : (p==='booking' ? t('navBooking') : t('navShopping'));
+                    return `<button onclick="setPage('${p}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${state.page===p ? 'bg-[#111111] text-white' : 'text-[#57534E] hover:text-[#111111] hover:bg-[#E7E5E4]/60'}">${label}</button>`;
+                  }).join('')}
+                </nav>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <!-- EN ⇄ বাংলা Switcher -->
+                ${renderLangPill()}
+
+                <!-- Contextual Role Workspace -->
+                <div class="hidden sm:block">${wsBtn}</div>
+
+                <!-- Orders / Bookings Drawer -->
+                <button onclick="openDrawer('orders')" class="relative p-2 rounded-full bg-white border border-[#E7E5E4] hover:border-[#111111] text-[#111111]" title="${t('ordersTitle')}">
+                  <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                  <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#111111] text-white text-[10px] font-mono flex items-center justify-center">${numLoc(orderCount)}</span>
+                </button>
+
+                <!-- Cart Drawer -->
+                <button onclick="openDrawer('cart')" class="relative p-2 rounded-full bg-white border border-[#E7E5E4] hover:border-[#D94E34] text-[#111111]" title="${t('cartTitle')}">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#D94E34] text-white text-[10px] font-mono flex items-center justify-center">${numLoc(cartCount)}</span>
+                </button>
+
+                <!-- Logout / Switch Account -->
+                <button onclick="logoutToGate()" class="px-3 py-1.5 rounded-full bg-white border border-[#E7E5E4] hover:border-[#111111] text-xs font-semibold text-[#111111] flex items-center gap-1.5">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                  <span class="hidden lg:inline">${t('logoutSwitch')}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Nav -->
+            <div class="flex md:hidden items-center justify-between gap-2 pb-2.5 pt-1.5 border-t border-[#E7E5E4]/60">
+              <div class="flex items-center gap-1">
+                ${['home','booking','shopping'].map(p => {
+                  const label = p==='home' ? t('navHome') : (p==='booking' ? t('navBooking') : t('navShopping'));
+                  return `<button onclick="setPage('${p}')" class="px-3 py-1 rounded-full text-xs font-semibold ${state.page===p ? 'bg-[#111111] text-white' : 'text-[#57534E]'}">${label}</button>`;
+                }).join('')}
+              </div>
+              <div>${wsBtn}</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Active Role Bar -->
+        <div class="bg-white border-b border-[#E7E5E4]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-[#57534E]">
+              <span class="w-2 h-2 rounded-full bg-[#D94E34]"></span>
+              <span>${state.lang==='bn' ? 'সক্রিয় রোল:' : 'Active Role:'} <strong class="text-[#111111]">${roleLabel(state.role)}</strong> — ${state.lang==='bn' ? me.nameBn : me.name} (${me.location})</span>
+            </div>
+            <button onclick="logoutToGate()" class="font-mono text-[11px] text-[#D94E34] hover:underline">${t('logoutSwitch')}</button>
+          </div>
+        </div>
+
+        <!-- Main Page Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+          ${state.page === 'home' ? renderHomePage() : (state.page === 'booking' ? renderBookingPage() : renderShoppingPage())}
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="border-t border-[#E7E5E4] bg-white mt-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#57534E]">
+            <div class="flex items-center gap-2">
+              <span class="font-editorial text-xl text-[#111111]">${t('brand')}<span class="text-[#D94E34]">.</span></span>
+              <span>${t('tagline')}</span>
+            </div>
+            <div class="font-mono text-[11px]">${t('footerRight')}</div>
+          </div>
+        </footer>
+      `;
+    }
+
+    function setPage(p) {
+      state.page = p;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // 7. PAGE 1: HOME (ALL-ROLE SOCIAL FEED)
+    // =========================================================
+    function renderHomePage() {
+      const me = getRoleObj(state.role);
+      const visiblePosts = state.posts.filter(p => state.feedRoleFilter === 'All' || p.role === state.feedRoleFilter);
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[#E7E5E4]">
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-widest text-[#D94E34]">${t('homeEyebrow')}</p>
+                <h1 class="font-editorial text-4xl sm:text-5xl text-[#111111] leading-none mt-1">${t('homeTitle')}</h1>
+              </div>
+              <p class="text-xs text-[#57534E] max-w-xs">${t('homeSub')}</p>
+            </div>
+
+            <!-- Composer -->
+            <form onsubmit="publishPost(event)" class="bg-white border border-[#E7E5E4] rounded-2xl p-5 shadow-xs space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <img src="${me.avatar}" onerror="imgFallback(this,'${me.name}')" class="w-9 h-9 rounded-full object-cover border border-[#E7E5E4]" />
+                  <div>
+                    <div class="text-xs font-bold text-[#111111]">${state.lang==='bn' ? me.nameBn : me.name}</div>
+                    <div class="text-[11px] font-mono text-[#D94E34]">${roleLabel(state.role)}</div>
+                  </div>
+                </div>
+                <select id="post-tag" class="px-3 py-1.5 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+                  <option value="Showcase">Showcase</option>
+                  <option value="Hiring Brief">Hiring Brief</option>
+                  <option value="BTS">BTS</option>
+                  <option value="Gear Stock">Gear Stock</option>
+                </select>
+              </div>
+
+              <textarea id="post-text" rows="2" required placeholder="${t('composerPlaceholder')}" class="w-full text-sm text-[#111111] placeholder-[#A8A29E] bg-[#FAFAF9] border border-[#E7E5E4] rounded-xl p-3 focus:outline-none focus:border-[#111111] resize-none"></textarea>
+
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input id="post-img-url" type="url" value="${state.composerImage}" oninput="state.composerImage=this.value" placeholder="Optional image URL..." class="flex-1 text-xs px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] focus:outline-none focus:border-[#111111]" />
+                <div class="flex items-center gap-1.5 overflow-x-auto">
+                  <span class="text-[10px] font-mono uppercase text-[#57534E] shrink-0">${t('quickAttach')}</span>
+                  ${QUICK_SAMPLE_PHOTOS.map(s => `
+                    <button type="button" onclick="attachSamplePhoto('${s.url}')" class="px-2.5 py-1 rounded-full bg-[#FAFAF9] hover:bg-[#E7E5E4] border border-[#E7E5E4] text-[11px] text-[#111111] whitespace-nowrap">${s.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-[#57534E]">${t('visibleAll')}</span>
+                <button type="submit" class="px-5 py-2 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
+                  <span>${t('publishBtn')}</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </form>
+
+            <!-- Role Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button onclick="state.feedRoleFilter='All'; renderApp();" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border ${state.feedRoleFilter==='All' ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#57534E] border-[#E7E5E4]'}">${t('allRoles')}</button>
+              ${ROLES.filter(r => r.id !== 'Admin').map(r => `
+                <button onclick="state.feedRoleFilter='${r.id}'; renderApp();" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border ${state.feedRoleFilter===r.id ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#57534E] border-[#E7E5E4]'}">${state.lang==='bn' ? r.bn : r.en}</button>
+              `).join('')}
+            </div>
+
+            <!-- Feed Cards -->
+            <div class="space-y-5">
+              ${visiblePosts.map(post => {
+                const commentsOpen = !!state.expandedComments[post.id];
+                return `
+                  <article class="bg-white border border-[#E7E5E4] rounded-2xl overflow-hidden shadow-xs">
+                    <div class="p-5 pb-3 flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3">
+                        <img src="${post.avatar}" onerror="imgFallback(this,'${post.author}')" class="w-10 h-10 rounded-full object-cover border border-[#E7E5E4]" />
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-bold text-[#111111]">${post.author}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] text-[10px] font-mono text-[#57534E]">${roleLabel(post.role)}</span>
+                          </div>
+                          <div class="text-[11px] text-[#57534E] mt-0.5">${post.handle} • ${post.timestamp}</div>
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full bg-[#D94E34]/10 text-[#D94E34] text-[11px] font-semibold shrink-0">${post.tag}</span>
+                    </div>
+
+                    <div class="px-5 pb-4">
+                      ${!post.image ? `
+                        <div class="bg-[#FAFAF9] border-l-2 border-[#D94E34] p-4 rounded-r-xl">
+                          <p class="font-editorial text-xl sm:text-2xl text-[#111111] leading-snug">“${bi(post.text)}”</p>
+                        </div>
+                      ` : `<p class="text-sm text-[#111111]/90 leading-relaxed">${bi(post.text)}</p>`}
+                    </div>
+
+                    ${post.image ? `<div class="px-5 pb-4"><img src="${post.image}" onerror="imgFallback(this,'FRAME. BD')" class="w-full max-h-[420px] object-cover rounded-xl border border-[#E7E5E4]" /></div>` : ''}
+
+                    <div class="px-5 py-3 border-t border-[#E7E5E4] flex flex-wrap items-center justify-between gap-3 bg-[#FAFAF9]/60">
+                      <div class="flex items-center gap-4">
+                        <button onclick="toggleLike(${post.id})" class="flex items-center gap-1.5 text-xs font-semibold ${post.liked ? 'text-[#D94E34]' : 'text-[#57534E] hover:text-[#111111]'}">
+                          <i data-lucide="heart" class="w-4 h-4 ${post.liked ? 'fill-[#D94E34]' : ''}"></i>
+                          <span class="font-mono">${numLoc(post.likes)}</span>
+                        </button>
+                        <button onclick="toggleComments(${post.id})" class="flex items-center gap-1.5 text-xs font-semibold text-[#57534E] hover:text-[#111111]">
+                          <i data-lucide="message-circle" class="w-4 h-4"></i>
+                          <span>${t('clientFeedback')} (<span class="font-mono">${numLoc(post.comments.length)}</span>)</span>
+                        </button>
+                      </div>
+
+                      ${post.creativeId ? `
+                        <button onclick="openCreativeModal(${post.creativeId})" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#111111] hover:text-white border border-[#E7E5E4] text-xs font-semibold text-[#111111] transition-all flex items-center gap-1.5">
+                          <span>${t('viewProfileHire')}</span>
+                          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+
+                    ${commentsOpen ? `
+                      <div class="px-5 py-4 border-t border-[#E7E5E4] bg-[#FAFAF9] space-y-3">
+                        <div class="space-y-2">
+                          ${post.comments.map(c => `
+                            <div class="bg-white border border-[#E7E5E4] rounded-xl p-3">
+                              <div class="flex items-center gap-2 text-xs">
+                                <span class="font-bold text-[#111111]">${c.author}</span>
+                                <span class="font-mono text-[10px] text-[#57534E] px-1.5 py-0.5 rounded bg-[#FAFAF9] border border-[#E7E5E4]">${roleLabel(c.role)}</span>
+                              </div>
+                              <p class="text-xs text-[#111111]/85 mt-1">${c.text}</p>
+                            </div>
+                          `).join('')}
+                        </div>
+                        <form onsubmit="addComment(event, ${post.id})" class="flex items-center gap-2">
+                          <input id="comment-input-${post.id}" required type="text" placeholder="${t('writeFeedback')} ${state.lang==='bn' ? me.nameBn : me.name}..." class="flex-1 px-3.5 py-2 rounded-full bg-white border border-[#E7E5E4] text-xs focus:outline-none focus:border-[#111111]" />
+                          <button type="submit" class="px-4 py-2 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('send')}</button>
+                        </form>
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <aside class="lg:col-span-4 space-y-5">
+            <div class="bg-white border border-[#E7E5E4] rounded-2xl p-5">
+              <div class="flex items-center gap-3">
+                <img src="${me.avatar}" onerror="imgFallback(this,'${me.name}')" class="w-12 h-12 rounded-full object-cover border border-[#E7E5E4]" />
+                <div>
+                  <div class="text-sm font-bold text-[#111111]">${state.lang==='bn' ? me.nameBn : me.name}</div>
+                  <div class="text-[11px] font-mono text-[#D94E34]">${roleLabel(state.role)}</div>
+                </div>
+              </div>
+              <p class="text-xs text-[#57534E] mt-3 leading-relaxed">${bi(me.bio)}</p>
+              <div class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-[#E7E5E4]">
+                <button onclick="setPage('booking')" class="py-2 rounded-xl bg-[#FAFAF9] hover:bg-[#E7E5E4]/60 border border-[#E7E5E4] text-xs font-semibold text-[#111111]">${t('hireTalent')}</button>
+                <button onclick="setPage('shopping')" class="py-2 rounded-xl bg-[#FAFAF9] hover:bg-[#E7E5E4]/60 border border-[#E7E5E4] text-xs font-semibold text-[#111111]">${t('gearShop')}</button>
+              </div>
+            </div>
+
+            <div class="bg-white border border-[#E7E5E4] rounded-2xl p-5">
+              <h3 class="font-mono text-[11px] uppercase tracking-wider text-[#57534E] mb-3">${t('trendingTitle')}</h3>
+              <div class="flex flex-wrap gap-2">
+                ${['#ChitrogolpoStyle', '#DhakaWedding', '#SkyFPVBD', '#GayeHolud', '#SonyA7IV', '#SajekShoot'].map(tag => `
+                  <span class="px-3 py-1 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">${tag}</span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white border border-[#E7E5E4] rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-mono text-[11px] uppercase tracking-wider text-[#57534E]">${t('topRatedTitle')}</h3>
+                <button onclick="setPage('booking')" class="text-xs font-semibold text-[#D94E34] hover:underline">${t('seeAll')}</button>
+              </div>
+              <div class="space-y-3">
+                ${state.creatives.slice(0, 4).map(c => `
+                  <div class="flex items-center justify-between gap-2 group cursor-pointer" onclick="openCreativeModal(${c.id})">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <img src="${c.avatar}" onerror="imgFallback(this,'${c.name}')" class="w-9 h-9 rounded-full object-cover border border-[#E7E5E4] shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#111111] group-hover:text-[#D94E34] truncate">${c.name}</div>
+                        <div class="text-[11px] text-[#57534E] truncate">${roleLabel(c.role)} • ${taka(c.startingRate)}</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-xs font-semibold text-[#111111] shrink-0">★ ${numLoc(c.rating.toFixed(1))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 8. PAGE 2: BOOKING (BD CREATIVES IN ৳ TAKA)
+    // =========================================================
+    function renderBookingPage() {
+      const roleTabs = ['All', 'Photographer', 'Cinematographer', 'Editor', 'Drone Pilot', 'Event Management'];
+
+      let list = state.creatives.filter(c => {
+        const matchRole = state.bookingRoleTab === 'All' || c.role === state.bookingRoleTab;
+        const q = state.bookingSearch.toLowerCase();
+        const matchSearch = !q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.specialties.some(s => s.toLowerCase().includes(q));
+        let matchBudget = true;
+        if (state.bookingBudget === 'b1') matchBudget = c.startingRate < 20000;
+        else if (state.bookingBudget === 'b2') matchBudget = c.startingRate >= 20000 && c.startingRate <= 60000;
+        else if (state.bookingBudget === 'b3') matchBudget = c.startingRate > 60000 && c.startingRate <= 120000;
+        else if (state.bookingBudget === 'b4') matchBudget = c.startingRate > 120000;
+
+        let matchExp = true;
+        if (state.bookingExp === 'e1') matchExp = c.experience <= 5;
+        else if (state.bookingExp === 'e2') matchExp = c.experience >= 6 && c.experience <= 8;
+        else if (state.bookingExp === 'e3') matchExp = c.experience >= 9;
+
+        return matchRole && matchSearch && matchBudget && matchExp;
+      });
+
+      if (state.bookingSort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      else if (state.bookingSort === 'budget-asc') list.sort((a, b) => a.startingRate - b.startingRate);
+      else if (state.bookingSort === 'exp-desc') list.sort((a, b) => b.experience - a.experience);
+
+      return `
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E7E5E4] mb-6">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-widest text-[#D94E34]">${t('bookingEyebrow')}</p>
+            <h1 class="font-editorial text-4xl sm:text-5xl text-[#111111] leading-none mt-1">${t('bookingTitle')}</h1>
+          </div>
+          <p class="text-xs text-[#57534E] max-w-md">${t('bookingSub')}</p>
+        </div>
+
+        <!-- Role Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-5">
+          ${roleTabs.map(tab => `
+            <button onclick="state.bookingRoleTab='${tab}'; renderApp();" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
+              state.bookingRoleTab===tab ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#57534E] border-[#E7E5E4] hover:border-[#111111]'
+            }">${tab==='All' ? t('allCreatives') : roleLabel(tab)}</button>
+          `).join('')}
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white border border-[#E7E5E4] rounded-2xl p-4 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#57534E] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" value="${state.bookingSearch}" oninput="state.bookingSearch=this.value; renderApp();" placeholder="${t('searchBooking')}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs focus:outline-none focus:border-[#111111]" />
+          </div>
+          <select onchange="state.bookingBudget=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+            <option value="all" ${state.bookingBudget==='all'?'selected':''}>${t('budgetAll')}</option>
+            <option value="b1" ${state.bookingBudget==='b1'?'selected':''}>${t('budget1')}</option>
+            <option value="b2" ${state.bookingBudget==='b2'?'selected':''}>${t('budget2')}</option>
+            <option value="b3" ${state.bookingBudget==='b3'?'selected':''}>${t('budget3')}</option>
+            <option value="b4" ${state.bookingBudget==='b4'?'selected':''}>${t('budget4')}</option>
+          </select>
+          <select onchange="state.bookingExp=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+            <option value="all" ${state.bookingExp==='all'?'selected':''}>${t('expAll')}</option>
+            <option value="e1" ${state.bookingExp==='e1'?'selected':''}>${t('exp1')}</option>
+            <option value="e2" ${state.bookingExp==='e2'?'selected':''}>${t('exp2')}</option>
+            <option value="e3" ${state.bookingExp==='e3'?'selected':''}>${t('exp3')}</option>
+          </select>
+          <select onchange="state.bookingSort=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+            <option value="rating" ${state.bookingSort==='rating'?'selected':''}>${t('sortRating')}</option>
+            <option value="budget-asc" ${state.bookingSort==='budget-asc'?'selected':''}>${t('sortBudget')}</option>
+            <option value="exp-desc" ${state.bookingSort==='exp-desc'?'selected':''}>${t('sortExp')}</option>
+          </select>
+        </div>
+
+        ${list.length === 0 ? `
+          <div class="bg-white border border-[#E7E5E4] rounded-2xl p-12 text-center">
+            <p class="font-editorial text-3xl text-[#111111]">${t('noCreatives')}</p>
+            <button onclick="state.bookingRoleTab='All';state.bookingSearch='';state.bookingBudget='all';state.bookingExp='all';renderApp();" class="mt-4 px-5 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold">${t('resetFilters')}</button>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${list.map(c => `
+              <div class="group bg-white border border-[#E7E5E4] hover:border-[#111111] rounded-2xl overflow-hidden flex flex-col transition-all shadow-xs">
+                <div class="relative h-52 overflow-hidden bg-[#FAFAF9] cursor-pointer" onclick="openCreativeModal(${c.id})">
+                  <img src="${c.cover}" onerror="imgFallback(this,'${c.name}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-semibold text-[#111111] border border-[#E7E5E4]">${roleLabel(c.role)}</span>
+                  <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white font-mono text-[11px] font-semibold">
+                    ★ ${numLoc(c.rating.toFixed(1))} <span class="text-white/70">(${numLoc(c.reviewsCount)})</span>
+                  </div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col">
+                  <div class="flex items-center gap-3">
+                    <img src="${c.avatar}" onerror="imgFallback(this,'${c.name}')" class="w-10 h-10 rounded-full object-cover border border-[#E7E5E4]" />
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-[#111111] flex items-center gap-1 truncate">
+                        <span class="truncate">${c.name}</span>
+                        ${c.verified ? `<i data-lucide="badge-check" class="w-4 h-4 text-[#D94E34] shrink-0"></i>` : ''}
+                      </h3>
+                      <p class="text-xs text-[#57534E]">${c.city} • <span class="font-mono text-[#111111]">${numLoc(c.experience)} ${t('yrsExp')}</span></p>
+                    </div>
+                  </div>
+                  <p class="text-xs text-[#57534E] mt-3 line-clamp-2 leading-relaxed">${bi(c.bio)}</p>
+                  <div class="flex flex-wrap gap-1.5 mt-3">
+                    ${c.specialties.slice(0, 3).map(s => `<span class="px-2.5 py-0.5 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] text-[11px] text-[#111111]">${s}</span>`).join('')}
+                  </div>
+                  <div class="mt-auto pt-4 mt-4 border-t border-[#E7E5E4] flex items-center justify-between gap-2">
+                    <div>
+                      <span class="block font-mono text-[10px] uppercase text-[#57534E]">${t('startingAt')}</span>
+                      <span class="font-mono text-base font-bold text-[#111111]">${taka(c.startingRate)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="openCreativeModal(${c.id})" class="px-3.5 py-2 rounded-full bg-[#FAFAF9] hover:bg-[#E7E5E4] border border-[#E7E5E4] text-xs font-semibold text-[#111111]">${t('portfolio')}</button>
+                      <button onclick="openCreativeModal(${c.id}, 'hire')" class="px-4 py-2 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('hire')}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================
+    // 9. PAGE 3: SHOPPING (BUY/SELL, RENT, ACCESSORIES IN ৳)
+    // =========================================================
+    function renderShoppingPage() {
+      const shopTabs = [
+        { id: 'All', label: t('shopAll') },
+        { id: 'Camera Buy & Sell', label: t('shopBuySell') },
+        { id: 'Camera Rent', label: t('shopRent') },
+        { id: 'Buy Camera & Accessories', label: t('shopNewAcc') }
+      ];
+
+      let items = state.shopItems.filter(item => {
+        const matchTab = state.shopTab === 'All' || item.section === state.shopTab;
+        const q = state.shopSearch.toLowerCase();
+        const matchSearch = !q || item.title.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.specs.toLowerCase().includes(q);
+        const matchCond = state.shopCondition === 'All' || item.condition === state.shopCondition;
+        return matchTab && matchSearch && matchCond;
+      });
+
+      if (state.shopSort === 'price-asc') items.sort((a, b) => (a.price || a.dailyRate) - (b.price || b.dailyRate));
+      else if (state.shopSort === 'price-desc') items.sort((a, b) => (b.price || b.dailyRate) - (a.price || a.dailyRate));
+
+      return `
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E7E5E4] mb-6">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-widest text-[#D94E34]">${t('shopEyebrow')}</p>
+            <h1 class="font-editorial text-4xl sm:text-5xl text-[#111111] leading-none mt-1">${t('shopTitle')}</h1>
+          </div>
+          <button onclick="openSellCameraModal()" class="px-5 py-2.5 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-semibold flex items-center gap-2 w-fit">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>${t('sellCameraBtn')}</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-5">
+          ${shopTabs.map(tab => `
+            <button onclick="state.shopTab='${tab.id}'; renderApp();" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border ${
+              state.shopTab===tab.id ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#57534E] border-[#E7E5E4] hover:border-[#111111]'
+            }">${tab.label}</button>
+          `).join('')}
+        </div>
+
+        <div class="bg-white border border-[#E7E5E4] rounded-2xl p-4 mb-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#57534E] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" value="${state.shopSearch}" oninput="state.shopSearch=this.value; renderApp();" placeholder="${t('searchShop')}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs focus:outline-none focus:border-[#111111]" />
+          </div>
+          <select onchange="state.shopCondition=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+            <option value="All" ${state.shopCondition==='All'?'selected':''}>${t('condAll')}</option>
+            <option value="New" ${state.shopCondition==='New'?'selected':''}>${t('condNew')}</option>
+            <option value="Pre-Owned" ${state.shopCondition==='Pre-Owned'?'selected':''}>${t('condUsed')}</option>
+            <option value="For Rent" ${state.shopCondition==='For Rent'?'selected':''}>${t('condRent')}</option>
+          </select>
+          <select onchange="state.shopSort=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-medium text-[#111111]">
+            <option value="featured" ${state.shopSort==='featured'?'selected':''}>${t('sortFeatured')}</option>
+            <option value="price-asc" ${state.shopSort==='price-asc'?'selected':''}>${t('sortPriceAsc')}</option>
+            <option value="price-desc" ${state.shopSort==='price-desc'?'selected':''}>${t('sortPriceDesc')}</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${items.map(item => {
+            const isRent = item.section === 'Camera Rent';
+            return `
+              <div class="bg-white border border-[#E7E5E4] hover:border-[#111111] rounded-2xl overflow-hidden flex flex-col transition-all shadow-xs">
+                <div class="relative h-52 bg-[#FAFAF9] overflow-hidden">
+                  <img src="${item.image}" onerror="imgFallback(this,'${item.brand}')" class="w-full h-full object-cover" />
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold ${isRent ? 'bg-[#D94E34] text-white' : 'bg-white/95 text-[#111111] border border-[#E7E5E4]'}">${item.badge}</span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col">
+                  <div class="font-mono text-[11px] uppercase tracking-wider text-[#57534E]">${item.brand}</div>
+                  <h3 class="text-base font-bold text-[#111111] mt-0.5">${item.title}</h3>
+                  <p class="text-xs text-[#57534E] mt-1.5 leading-relaxed">${item.specs}</p>
+                  <p class="text-[11px] text-[#57534E] mt-2">${t('listedBy')}: <strong class="text-[#111111]">${item.seller}</strong></p>
+
+                  <div class="mt-auto pt-4 mt-4 border-t border-[#E7E5E4] flex items-center justify-between gap-2">
+                    ${isRent ? `
+                      <div>
+                        <span class="font-mono text-base font-bold text-[#111111]">${taka(item.dailyRate)}<span class="text-xs font-normal text-[#57534E]">${t('dayUnit')}</span></span>
+                        <span class="block font-mono text-[10px] text-[#D94E34]">+ ${taka(item.deposit)} ${t('depositLabel')}</span>
+                      </div>
+                      <button onclick="openRentConfigModal(${item.id})" class="px-4 py-2 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('configureRental')}</button>
+                    ` : `
+                      <div>
+                        <span class="font-mono text-base font-bold text-[#111111]">${taka(item.price)}</span>
+                        ${item.originalPrice > item.price ? `<span class="font-mono text-xs text-[#A8A29E] line-through ml-1.5">${taka(item.originalPrice)}</span>` : ''}
+                      </div>
+                      <button onclick="addToCart(${item.id})" class="px-4 py-2 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('addToCart')}</button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 10. BD PAYMENT SELECTOR COMPONENT
+    // =========================================================
+    function renderPaymentSelector(groupName = 'bd-pay') {
+      return `
+        <div class="space-y-1.5">
+          <label class="block font-mono text-[10px] uppercase text-[#57534E]">${t('payMethodTitle')}</label>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${BD_PAYMENTS.map(pm => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-white border ${state.selectedPayment===pm.id ? 'border-[#111111]' : 'border-[#E7E5E4]'} cursor-pointer hover:border-[#111111]">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="${groupName}" value="${pm.id}" ${state.selectedPayment===pm.id?'checked':''} onchange="state.selectedPayment='${pm.id}'" class="accent-[#D94E34]" />
+                  <div>
+                    <div class="text-xs font-bold text-[#111111] flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full" style="background:${pm.color}"></span>
+                      <span>${state.lang==='bn' ? pm.bn : pm.en}</span>
+                    </div>
+                    <div class="text-[10px] text-[#57534E]">${pm.sub}</div>
+                  </div>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 11. MODALS (PORTFOLIO + HIRE, RENTAL, SELL CAMERA, ADMIN)
+    // =========================================================
+    let currentStarPick = 5;
+
+    function openCreativeModal(id, focusSection = '') {
+      const c = state.creatives.find(x => x.id === id);
+      if (!c) return;
+      currentStarPick = 5;
+
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div class="relative h-48 sm:h-56 bg-[#111111]">
+          <img src="${c.cover}" onerror="imgFallback(this,'${c.name}')" class="w-full h-full object-cover opacity-80" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#111111]/90 via-[#111111]/25 to-transparent"></div>
+          <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#111111] flex items-center justify-center shadow-md"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div class="absolute bottom-4 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <img src="${c.avatar}" onerror="imgFallback(this,'${c.name}')" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-md" />
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-editorial text-2xl sm:text-3xl text-white leading-none">${c.name}</h2>
+                  ${c.verified ? `<i data-lucide="badge-check" class="w-5 h-5 text-[#D94E34]"></i>` : ''}
+                </div>
+                <p class="text-xs text-white/85 mt-1">${roleLabel(c.role)} • ${c.city} • ${numLoc(c.experience)} ${t('yrsExp')}</p>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-full bg-white text-[#111111] font-mono text-xs font-bold w-fit">★ ${numLoc(c.rating.toFixed(1))} (${numLoc(c.reviewsCount)})</div>
+          </div>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <div class="lg:col-span-3 space-y-6">
+            <div>
+              <p class="text-sm text-[#111111]/90 leading-relaxed">${bi(c.bio)}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${c.gearKit.map(g => `<span class="px-2.5 py-1 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] font-mono text-[11px]">${g}</span>`).join('')}
+              </div>
+            </div>
+
+            ${c.isEditor ? `
+              <div class="bg-[#FAFAF9] border border-[#E7E5E4] rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-[#111111]">Interactive RAW-to-Graded Comparison</span>
+                  <span class="font-mono text-[10px] text-[#57534E]">DRAG SLIDER</span>
+                </div>
+                <div class="ba-wrap h-52 rounded-xl border border-[#E7E5E4]">
+                  <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&q=80" onerror="imgFallback(this,'Graded')" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white font-mono text-[10px]">AFTER: 2383 FILM GRADE</span>
+                  <div id="ba-before-layer" class="ba-before-layer" style="width: 50%;">
+                    <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&q=80" onerror="imgFallback(this,'RAW Log')" class="w-full h-full object-cover filter grayscale-[65%] contrast-75 brightness-105" />
+                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 text-[#111111] font-mono text-[10px] whitespace-nowrap">BEFORE: FLAT S-LOG3</span>
+                  </div>
+                  <div id="ba-divider" class="ba-divider" style="left: 50%;"><div class="ba-knob"><i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i></div></div>
+                </div>
+                <input type="range" min="5" max="95" value="50" oninput="updateBASlider(this.value)" class="w-full mt-2 accent-[#D94E34] cursor-ew-resize" />
+              </div>
+            ` : ''}
+
+            ${c.showreelTitle ? `
+              <div class="bg-[#111111] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#D94E34] flex items-center justify-center shrink-0"><i data-lucide="play" class="w-4 h-4 fill-white"></i></div>
+                  <div><div class="font-mono text-[10px] uppercase text-white/60">Featured Showreel</div><div class="text-xs font-bold">${c.showreelTitle}</div></div>
+                </div>
+                <button onclick="toast('Playing 4K Showreel Preview...', 'accent')" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold">Watch</button>
+              </div>
+            ` : ''}
+
+            <div>
+              <h3 class="font-mono text-[11px] uppercase tracking-wider text-[#57534E] mb-2.5">${t('portfolio')}</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${c.gallery.map(imgUrl => `<img src="${imgUrl}" onerror="imgFallback(this,'Portfolio')" class="h-36 w-full object-cover rounded-xl border border-[#E7E5E4]" />`).join('')}
+              </div>
+            </div>
+
+            <!-- Ratings & Reviews -->
+            <div class="bg-[#FAFAF9] border border-[#E7E5E4] rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-bold text-[#111111]">Client Ratings & Reviews</h3>
+              <form onsubmit="submitReview(event, ${c.id})" class="bg-white border border-[#E7E5E4] rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold">Rate:</span>
+                  <div id="modal-star-picker" class="flex items-center gap-1">
+                    ${[1,2,3,4,5].map(n => `<button type="button" onclick="pickStar(${n})" class="text-[#D94E34]"><i data-lucide="star" class="w-4 h-4 fill-[#D94E34]"></i></button>`).join('')}
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <input id="rev-comment" required type="text" placeholder="Write your client review..." class="flex-1 px-3 py-1.5 rounded-lg bg-[#FAFAF9] border border-[#E7E5E4] text-xs" />
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('send')}</button>
+                </div>
+              </form>
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                ${c.reviews.map(r => `
+                  <div class="bg-white border border-[#E7E5E4] rounded-xl p-3">
+                    <div class="flex items-center justify-between text-xs"><span class="font-bold">${r.author}</span><span class="font-mono text-[11px] text-[#D94E34]">★ ${numLoc(r.rating)} <span class="text-[#57534E]">• ${r.date}</span></span></div>
+                    <p class="text-xs text-[#57534E] mt-1">${r.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 2 Cols: Booking + BD Payment -->
+          <div class="lg:col-span-2">
+            <div class="bg-[#FAFAF9] border border-[#E7E5E4] rounded-2xl p-5 sticky top-4">
+              <h3 class="font-editorial text-2xl text-[#111111]">${t('hire')}</h3>
+              <form onsubmit="confirmBooking(event, ${c.id})" class="space-y-3.5 mt-3">
+                <div class="space-y-2">
+                  ${c.packages.map((pkg, idx) => `
+                    <label class="block p-3 rounded-xl bg-white border border-[#E7E5E4] hover:border-[#111111] cursor-pointer">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <input type="radio" name="book-pkg" value="${idx}" ${idx===0?'checked':''} onchange="updateBookingAdvance(${pkg.price})" class="accent-[#D94E34]" />
+                          <span class="text-xs font-bold text-[#111111]">${pkg.name}</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-[#D94E34]">${taka(pkg.price)}</span>
+                      </div>
+                      <div class="text-[11px] text-[#57534E] mt-1 pl-5">${pkg.detail}</div>
+                    </label>
+                  `).join('')}
+                </div>
+
+                <div>
+                  <label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Event / Shoot Date</label>
+                  <input id="book-date" required type="date" value="2026-12-26" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E7E5E4] text-xs" />
+                </div>
+
+                <div>
+                  <label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Venue & Project Brief</label>
+                  <textarea id="book-brief" rows="2" required placeholder="e.g., Sena Malancha / ICCB / Dhanmondi..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#E7E5E4] text-xs"></textarea>
+                </div>
+
+                ${renderPaymentSelector('book-pay')}
+
+                <div class="p-3 rounded-xl bg-white border border-[#E7E5E4] text-[11px] text-[#57534E]">
+                  <div>${t('advanceNote')}</div>
+                  <div class="font-mono font-bold text-[#111111] mt-1">30% Advance Now: <span id="adv-preview" class="text-[#D94E34]">${taka(Math.round(c.packages[0].price * 0.3))}</span></div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-bold transition-colors">
+                  ${t('payAdvanceNow')}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal();
+      if (focusSection === 'hire') setTimeout(() => document.getElementById('book-brief')?.focus(), 150);
+    }
+
+    function updateBookingAdvance(price) {
+      const el = document.getElementById('adv-preview');
+      if (el) el.textContent = taka(Math.round(price * 0.3));
+    }
+
+    function updateBASlider(val) {
+      const layer = document.getElementById('ba-before-layer');
+      const div = document.getElementById('ba-divider');
+      if (layer) layer.style.width = val + '%';
+      if (div) div.style.left = val + '%';
+    }
+
+    function pickStar(n) {
+      currentStarPick = n;
+      const wrap = document.getElementById('modal-star-picker');
+      if (!wrap) return;
+      wrap.innerHTML = [1,2,3,4,5].map(i => `
+        <button type="button" onclick="pickStar(${i})" class="${i<=n ? 'text-[#D94E34]' : 'text-[#D6D3D1]'}">
+          <i data-lucide="star" class="w-4 h-4 ${i<=n ? 'fill-[#D94E34]' : ''}"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function submitReview(e, creativeId) {
+      e.preventDefault();
+      const c = state.creatives.find(x => x.id === creativeId);
+      const text = document.getElementById('rev-comment').value.trim();
+      if (!c || !text) return;
+      const me = getRoleObj(state.role);
+      const total = (c.rating * c.reviewsCount) + currentStarPick;
+      c.reviewsCount += 1;
+      c.rating = Number((total / c.reviewsCount).toFixed(1));
+      c.reviews.unshift({ author: me.name, rating: currentStarPick, date: 'Just now', text });
+      toast(`Rated ${c.name} ${currentStarPick}★`);
+      openCreativeModal(creativeId);
+      renderApp();
+    }
+
+    function confirmBooking(e, creativeId) {
+      e.preventDefault();
+      const c = state.creatives.find(x => x.id === creativeId);
+      const pkgIdx = Number(document.querySelector('input[name="book-pkg"]:checked').value);
+      const pkg = c.packages[pkgIdx];
+      const date = document.getElementById('book-date').value;
+      const brief = document.getElementById('book-brief').value.trim();
+      const pm = BD_PAYMENTS.find(p => p.id === state.selectedPayment) || BD_PAYMENTS[0];
+      const id = 'BK-' + Math.floor(1000 + Math.random() * 9000);
+      const adv = Math.round(pkg.price * 0.3);
+
+      state.bookings.unshift({
+        id, creativeName: c.name, role: c.role, packageName: pkg.name,
+        date, budget: pkg.price, advancePaid: adv, paymentMethod: pm.en, brief, status: 'Confirmed'
+      });
+      state.proInbox.unshift({
+        id: 'REQ-' + Math.floor(100 + Math.random() * 899),
+        clientName: getRoleObj(state.role).name, packageName: pkg.name,
+        date, budget: pkg.price, paymentMethod: `${pm.en} (30% Advance)`, brief, status: 'Pending'
+      });
+
+      closeModal();
+      renderApp();
+      openDrawer('orders');
+      toast(`Booked ${c.name} via ${pm.en}!`, 'accent');
+    }
+
+    // --- Rental Config Modal ---
+    function openRentConfigModal(itemId) {
+      const item = state.shopItems.find(x => x.id === itemId);
+      if (!item) return;
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div class="p-6 border-b border-[#E7E5E4] flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[#D94E34]">${t('shopRent')}</p>
+            <h2 class="font-editorial text-3xl text-[#111111]">${item.title}</h2>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="addRentalToCart(event, ${item.id})" class="p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Pickup Date (Dhaka)</label>
+              <input id="rent-start" type="date" value="2026-12-16" required class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Rental Days</label>
+              <input id="rent-days" type="number" min="1" max="30" value="2" oninput="updateRentPreview(${item.dailyRate}, ${item.deposit})" required class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">NID Number (For Dhaka Rental Verification)</label>
+            <input id="rent-nid" type="text" required value="1994261098421" class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-mono" />
+          </div>
+          <div class="bg-[#FAFAF9] border border-[#E7E5E4] rounded-xl p-4 space-y-2 text-xs">
+            <div class="flex justify-between"><span>Daily Rate (${taka(item.dailyRate)} × <span id="rp-days">${numLoc(2)}</span>)</span><strong class="font-mono" id="rp-sub">${taka(item.dailyRate * 2)}</strong></div>
+            <div class="flex justify-between text-[#D94E34]"><span>${t('depositLabel')}</span><strong class="font-mono">${taka(item.deposit)}</strong></div>
+            <div class="pt-2 border-t border-[#E7E5E4] flex justify-between text-sm font-bold"><span>${t('totalDue')}</span><span class="font-mono" id="rp-tot">${taka(item.dailyRate * 2 + item.deposit)}</span></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-semibold">${t('addToCart')}</button>
+        </form>
+      `;
+      openModal();
+    }
+
+    function updateRentPreview(rate, deposit) {
+      const days = Math.max(1, Number(document.getElementById('rent-days').value) || 1);
+      document.getElementById('rp-days').textContent = numLoc(days);
+      document.getElementById('rp-sub').textContent = taka(rate * days);
+      document.getElementById('rp-tot').textContent = taka(rate * days + deposit);
+    }
+
+    function addRentalToCart(e, itemId) {
+      e.preventDefault();
+      const item = state.shopItems.find(x => x.id === itemId);
+      const start = document.getElementById('rent-start').value;
+      const days = Math.max(1, Number(document.getElementById('rent-days').value) || 1);
+      state.cart.push({
+        cartId: Date.now(), id: item.id, title: item.title, isRent: true,
+        start, days, unitPrice: item.dailyRate * days, deposit: item.deposit, qty: 1
+      });
+      closeModal();
+      renderApp();
+      openDrawer('cart');
+      toast(`Added ${days}-day rental to cart`);
+    }
+
+    // --- Sell Camera Modal ---
+    function openSellCameraModal() {
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div class="p-6 border-b border-[#E7E5E4] flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[#D94E34]">${t('shopBuySell')}</p>
+            <h2 class="font-editorial text-3xl text-[#111111]">${t('sellCameraBtn')}</h2>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitCameraSale(event)" class="p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Brand</label><input id="sell-brand" required type="text" placeholder="Sony, Canon, Fujifilm..." class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs" /></div>
+            <div><label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Condition</label><select id="sell-cond" class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs"><option value="Pre-Owned">Pre-Owned</option><option value="New">Brand New</option></select></div>
+          </div>
+          <div><label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Model Title</label><input id="sell-title" required type="text" placeholder="e.g., Sony A7 III + 50mm f/1.8 (Mirpur)" class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Asking Price (৳ Taka)</label><input id="sell-price" required type="number" min="500" value="125000" class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs font-mono" /></div>
+            <div><label class="block font-mono text-[10px] uppercase text-[#57534E] mb-1">Shutter Count & Location</label><input id="sell-specs" required type="text" placeholder="Shutter: 6,500 • Dhanmondi, Dhaka" class="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] text-xs" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-[#D94E34] hover:bg-[#BF3E26] text-white text-xs font-semibold">Publish Listing Live</button>
+        </form>
+      `;
+      openModal();
+    }
+
+    function submitCameraSale(e) {
+      e.preventDefault();
+      const brand = document.getElementById('sell-brand').value.trim();
+      const condition = document.getElementById('sell-cond').value;
+      const title = document.getElementById('sell-title').value.trim();
+      const price = Number(document.getElementById('sell-price').value);
+      const specs = document.getElementById('sell-specs').value.trim();
+      state.shopItems.unshift({
+        id: Date.now(), section: 'Camera Buy & Sell', badge: condition, condition, brand, title, specs,
+        price, originalPrice: Math.round(price * 1.12), seller: getRoleObj(state.role).name,
+        image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80'
+      });
+      closeModal();
+      state.page = 'shopping';
+      state.shopTab = 'Camera Buy & Sell';
+      renderApp();
+      toast(`Listed "${title}" (${taka(price)})!`, 'accent');
+    }
+
+    // --- Admin Console Modal ---
+    function openAdminModal() {
+      const box = document.getElementById('modal-box');
+      const pendingCount = state.pendingVerifications.filter(v => v.status === 'Pending').length;
+      box.innerHTML = `
+        <div class="p-6 border-b border-[#E7E5E4] flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[#D94E34]">Dhaka HQ Governance</p>
+            <h2 class="font-editorial text-3xl text-[#111111]">${t('adminTitle')}</h2>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-6 space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4]"><div class="font-mono text-[10px] text-[#57534E]">BD CREATIVES</div><div class="text-xl font-bold mt-1">${numLoc('2,418')}</div></div>
+            <div class="p-4 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4]"><div class="font-mono text-[10px] text-[#57534E]">MONTHLY GMV</div><div class="text-xl font-bold mt-1">${taka(4850000)}</div></div>
+            <div class="p-4 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4]"><div class="font-mono text-[10px] text-[#57534E]">ESCROW HELD</div><div class="text-xl font-bold mt-1">${taka(642000)}</div></div>
+            <div class="p-4 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4]"><div class="font-mono text-[10px] text-[#D94E34]">PENDING NID</div><div class="text-xl font-bold mt-1">${numLoc(pendingCount)}</div></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#111111] mb-2.5">${t('verifyQueue')}</h3>
+            <div class="space-y-2">
+              ${state.pendingVerifications.map(v => `
+                <div class="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-[#111111]">${v.name} <span class="font-mono text-[10px] text-[#57534E] ml-1">${roleLabel(v.role)}</span></div>
+                    <div class="text-[11px] text-[#57534E]">${v.credential}</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${v.status === 'Pending' ? `
+                      <button onclick="adminVerify('${v.id}','Approved')" class="px-3 py-1 rounded-full bg-[#111111] text-white text-[11px] font-semibold">${t('approve')}</button>
+                      <button onclick="adminVerify('${v.id}','Rejected')" class="px-3 py-1 rounded-full bg-white border border-[#E7E5E4] text-[#D94E34] text-[11px] font-semibold">${t('reject')}</button>
+                    ` : `<span class="font-mono text-[11px] font-semibold ${v.status==='Approved'?'text-emerald-700':'text-[#D94E34]'}">${v.status}</span>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#111111] mb-2.5">${t('feedMod')} (${numLoc(state.posts.length)})</h3>
+            <div class="space-y-2 max-h-40 overflow-y-auto">
+              ${state.posts.map(p => `
+                <div class="p-3 rounded-xl bg-white border border-[#E7E5E4] flex items-center justify-between gap-3 text-xs">
+                  <div class="min-w-0"><span class="font-bold">${p.author}</span><p class="text-[11px] text-[#57534E] truncate">${bi(p.text)}</p></div>
+                  <button onclick="adminDeletePost(${p.id})" class="px-2.5 py-1 rounded-full bg-[#FAFAF9] hover:bg-[#D94E34] hover:text-white border border-[#E7E5E4] text-[11px] font-semibold shrink-0">${t('remove')}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      openModal();
+    }
+
+    function adminVerify(id, decision) {
+      const item = state.pendingVerifications.find(v => v.id === id);
+      if (item) item.status = decision;
+      toast(`${item.name} — ${decision}`);
+      openAdminModal();
+    }
+
+    function adminDeletePost(postId) {
+      state.posts = state.posts.filter(p => p.id !== postId);
+      toast('Post removed by Admin');
+      openAdminModal();
+      renderApp();
+    }
+
+    // =========================================================
+    // 12. DRAWER (CART WITH BD PAYMENT & ORDERS / PRO INBOX)
+    // =========================================================
+    function openDrawer(mode) {
+      const panel = document.getElementById('drawer-panel');
+      if (mode === 'cart') {
+        const sub = state.cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+        const dep = state.cart.reduce((s, i) => s + (i.deposit || 0), 0);
+        panel.innerHTML = `
+          <div class="p-5 border-b border-[#E7E5E4] flex items-center justify-between">
+            <h2 class="font-editorial text-3xl text-[#111111]">${t('cartTitle')}</h2>
+            <button onclick="closeDrawer()" class="w-8 h-8 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            ${state.cart.length === 0 ? `
+              <div class="text-center py-12"><p class="font-editorial text-2xl">${t('emptyCart')}</p><p class="text-xs text-[#57534E] mt-1">${t('emptyCartSub')}</p></div>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.cart.map(item => `
+                  <div class="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] flex items-start justify-between gap-3">
+                    <div>
+                      <span class="font-mono text-[10px] uppercase ${item.isRent ? 'text-[#D94E34]' : 'text-[#57534E]'}">${item.isRent ? `Rental • ${numLoc(item.days)} Days (${item.start})` : 'Purchase'}</span>
+                      <div class="text-xs font-bold text-[#111111] mt-0.5">${item.title}</div>
+                      <div class="font-mono text-xs font-semibold mt-1">${taka(item.unitPrice * item.qty)} ${item.deposit ? `<span class="text-[#D94E34] text-[10px]">(+${taka(item.deposit)} dep.)</span>` : ''}</div>
+                    </div>
+                    <button onclick="removeCartItem(${item.cartId})" class="text-[#57534E] hover:text-[#D94E34] p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="pt-2">${renderPaymentSelector('cart-pay')}</div>
+            `}
+          </div>
+          ${state.cart.length > 0 ? `
+            <div class="p-5 border-t border-[#E7E5E4] bg-[#FAFAF9] space-y-2 text-xs">
+              <div class="flex justify-between"><span>${t('subtotal')}</span><strong class="font-mono">${taka(sub)}</strong></div>
+              ${dep > 0 ? `<div class="flex justify-between text-[#D94E34]"><span>${t('depositLabel')}</span><strong class="font-mono">${taka(dep)}</strong></div>` : ''}
+              <div class="flex justify-between text-sm font-bold pt-2 border-t border-[#E7E5E4]"><span>${t('totalDue')}</span><span class="font-mono">${taka(sub + dep)}</span></div>
+              <button onclick="checkoutCart()" class="w-full mt-2 py-2.5 rounded-full bg-[#111111] hover:bg-[#D94E34] text-white text-xs font-bold">${t('completeCheckout')}</button>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        const showProInbox = isCreativeRole(state.role);
+        panel.innerHTML = `
+          <div class="p-5 border-b border-[#E7E5E4] flex items-center justify-between">
+            <h2 class="font-editorial text-3xl text-[#111111]">${showProInbox ? t('proInboxTitle') : t('ordersTitle')}</h2>
+            <button onclick="closeDrawer()" class="w-8 h-8 rounded-full bg-[#FAFAF9] border border-[#E7E5E4] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-5 space-y-5">
+            ${showProInbox ? `
+              <div>
+                <h3 class="font-mono text-[10px] uppercase tracking-wider text-[#D94E34] mb-2">${t('incomingRequests')}</h3>
+                <div class="space-y-2.5">
+                  ${state.proInbox.map(req => `
+                    <div class="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4] space-y-2">
+                      <div class="flex items-center justify-between text-xs"><span class="font-bold">${req.clientName}</span><span class="font-mono font-bold">${taka(req.budget)}</span></div>
+                      <div class="text-[11px] text-[#57534E]">${req.packageName} • ${req.date} • ${req.paymentMethod}</div>
+                      <p class="text-[11px] italic">"${req.brief}"</p>
+                      ${req.status === 'Pending' ? `
+                        <div class="flex gap-2 pt-1">
+                          <button onclick="respondProRequest('${req.id}','Accepted')" class="flex-1 py-1.5 rounded-full bg-[#111111] text-white text-[11px] font-semibold">${t('accept')}</button>
+                          <button onclick="respondProRequest('${req.id}','Declined')" class="flex-1 py-1.5 rounded-full bg-white border border-[#E7E5E4] text-[#D94E34] text-[11px] font-semibold">${t('decline')}</button>
+                        </div>
+                      ` : `<span class="inline-block font-mono text-[10px] font-bold ${req.status==='Accepted'?'text-emerald-700':'text-[#D94E34]'}">${req.status}</span>`}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div>
+              <h3 class="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-2">${t('myBookings')} (${numLoc(state.bookings.length)})</h3>
+              <div class="space-y-2.5">
+                ${state.bookings.map(b => `
+                  <div class="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E5E4]">
+                    <div class="flex items-center justify-between"><span class="font-mono text-[10px] text-[#57534E]">${b.id} • ${b.paymentMethod}</span><span class="px-2 py-0.5 rounded-full bg-white border border-[#E7E5E4] text-[10px] font-semibold">${b.status}</span></div>
+                    <div class="text-xs font-bold mt-1">${b.creativeName} — ${b.packageName}</div>
+                    <div class="text-[11px] text-[#57534E] mt-0.5">${b.date} • <span class="font-mono text-[#111111]">${taka(b.budget)}</span> <span class="text-[#D94E34]">(Adv: ${taka(b.advancePaid)})</span></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-mono text-[10px] uppercase tracking-wider text-[#57534E] mb-2">${t('myOrders')} (${numLoc(state.orders.length)})</h3>
+              <div class="space-y-2.5">
+                ${state.orders.map(o => `
+                  <div class="p-3.5 rounded-xl bg-white border border-[#E7E5E4]">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-[#57534E]"><span>${o.id} • ${o.paymentMethod || 'bKash'}</span><span class="text-emerald-700 font-semibold">${o.status}</span></div>
+                    <div class="text-xs font-bold mt-1">${o.summary}</div>
+                    <div class="font-mono text-[11px] mt-0.5">${taka(o.total)} ${o.deposit ? `(+${taka(o.deposit)} dep.)` : ''}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      const backdrop = document.getElementById('drawer-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      const b = document.getElementById('drawer-backdrop');
+      b.classList.add('hidden');
+      b.classList.remove('flex');
+    }
+    function closeDrawerOnBackdrop(e) { if (e.target.id === 'drawer-backdrop') closeDrawer(); }
+
+    // =========================================================
+    // 13. INTERACTION HANDLERS
+    // =========================================================
+    function attachSamplePhoto(url) {
+      state.composerImage = url;
+      const inp = document.getElementById('post-img-url');
+      if (inp) inp.value = url;
+      toast('Attached editorial sample frame');
+    }
+
+    function publishPost(e) {
+      e.preventDefault();
+      const text = document.getElementById('post-text').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const image = document.getElementById('post-img-url').value.trim();
+      if (!text) return;
+      const me = getRoleObj(state.role);
+      state.posts.unshift({
+        id: Date.now(), author: state.lang==='bn' ? me.nameBn : me.name, handle: '@' + me.id.toLowerCase().replace(/\s/g,'') + '.bd',
+        role: state.role, avatar: me.avatar, creativeId: isCreativeRole(state.role) ? 1 : null,
+        timestamp: 'Just now', tag, text, image, likes: 1, liked: true, comments: []
+      });
+      state.composerImage = '';
+      state.feedRoleFilter = 'All';
+      renderApp();
+      toast('Published to Studio Feed!', 'accent');
+    }
+
+    function toggleLike(postId) {
+      const p = state.posts.find(x => x.id === postId);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      renderApp();
+    }
+
+    function toggleComments(postId) {
+      state.expandedComments[postId] = !state.expandedComments[postId];
+      renderApp();
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const inp = document.getElementById(`comment-input-${postId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+      const p = state.posts.find(x => x.id === postId);
+      const me = getRoleObj(state.role);
+      p.comments.push({ author: state.lang==='bn' ? me.nameBn : me.name, role: state.role, text });
+      state.expandedComments[postId] = true;
+      renderApp();
+      toast('Feedback posted');
+    }
+
+    function addToCart(itemId) {
+      const item = state.shopItems.find(x => x.id === itemId);
+      if (!item) return;
+      const existing = state.cart.find(c => c.id === item.id && !c.isRent);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ cartId: Date.now(), id: item.id, title: item.title, isRent: false, unitPrice: item.price, deposit: 0, qty: 1 });
+      renderApp();
+      toast(`Added "${item.title}" to cart`);
+    }
+
+    function removeCartItem(cartId) {
+      state.cart = state.cart.filter(c => c.cartId !== cartId);
+      renderApp();
+      openDrawer('cart');
+    }
+
+    function checkoutCart() {
+      const pm = BD_PAYMENTS.find(p => p.id === state.selectedPayment) || BD_PAYMENTS[0];
+      state.cart.forEach(item => {
+        state.orders.unshift({
+          id: 'ORD-' + Math.floor(100 + Math.random() * 899),
+          summary: item.isRent ? `${item.title} (${item.days} Days Rental)` : `${item.title} ×${item.qty}`,
+          total: item.unitPrice * item.qty, deposit: item.deposit || 0,
+          paymentMethod: pm.en, type: item.isRent ? 'Rental' : 'Purchase', date: 'Today', status: 'Confirmed'
+        });
+      });
+      state.cart = [];
+      renderApp();
+      openDrawer('orders');
+      toast(`Order confirmed via ${pm.en}!`, 'accent');
+    }
+
+    function respondProRequest(reqId, status) {
+      const req = state.proInbox.find(r => r.id === reqId);
+      if (req) req.status = status;
+      renderApp();
+      openDrawer('orders');
+      toast(`Request ${status}`);
+    }
+
+    function openModal() {
+      const b = document.getElementById('modal-backdrop');
+      b.classList.remove('hidden');
+      b.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeModal() {
+      const b = document.getElementById('modal-backdrop');
+      b.classList.add('hidden');
+      b.classList.remove('flex');
+    }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'modal-backdrop') closeModal(); }
+
+    // =========================================================
+    // 14. INITIALIZE
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
